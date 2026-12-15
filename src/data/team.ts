@@ -118,6 +118,20 @@ export const team: TeamMember[] = [
     ],
   },
   {
+    name: 'James Tablang',
+    role: { en: 'Member', ja: 'メンバー' },
+    bio: {
+      en: "Hello, I'm James and I'm a freshman Computer Science major. In my spare time, I like to read, make coffee, and develop software. My main interests lie in computer programming, graphic design, and security systems. I have experience in AI, Robotics, Linux Ricing, and Game Development. Feel free to connect!",
+      ja: "こんにちは、James です。コンピューターサイエンスを専攻する1年生です。空いた時間には、読書やコーヒーを淹れること、ソフトウェア開発を楽しんでいます。主な関心はプログラミング、グラフィックデザイン、セキュリティシステムです。AI、ロボティクス、Linux のカスタマイズ（ライシング）、ゲーム開発の経験があります。気軽につながってください！",
+    },
+    avatar: jamesTablang,
+    links: [
+      { type: 'linkedin', href: 'https://www.linkedin.com/in/james-tablang-67b82b433/' },
+      { type: 'github', href: 'https://github.com/jtab-dev' },
+      { type: 'itchio', href: 'https://jtab-dev.itch.io/' },
+    ],
+  },
+  {
     name: 'Uchida Terence',
     role: { en: 'Member', ja: 'メンバー' },
     bio: {
@@ -142,20 +156,6 @@ export const team: TeamMember[] = [
       { type: 'email', href: 'mailto:ruoanli.an@gmail.com' },
       { type: 'linkedin', href: 'https://www.linkedin.com/in/ruoan-li' },
       { type: 'github', href: 'https://github.com/RuoanLi' },
-    ],
-  },
-  {
-    name: 'James Tablang',
-    role: { en: 'Member', ja: 'メンバー' },
-    bio: {
-      en: "Hello, I'm James and I'm a freshman Computer Science major. In my spare time, I like to read, make coffee, and develop software. My main interests lie in computer programming, graphic design, and security systems. I have experience in AI, Robotics, Linux Ricing, and Game Development. Feel free to connect!",
-      ja: "こんにちは、James です。コンピューターサイエンスを専攻する1年生です。空いた時間には、読書やコーヒーを淹れること、ソフトウェア開発を楽しんでいます。主な関心はプログラミング、グラフィックデザイン、セキュリティシステムです。AI、ロボティクス、Linux のカスタマイズ（ライシング）、ゲーム開発の経験があります。気軽につながってください！",
-    },
-    avatar: jamesTablang,
-    links: [
-      { type: 'linkedin', href: 'https://www.linkedin.com/in/james-tablang-67b82b433/' },
-      { type: 'github', href: 'https://github.com/jtab-dev' },
-      { type: 'itchio', href: 'https://jtab-dev.itch.io/' },
     ],
   },
 ];
