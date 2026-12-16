@@ -16,10 +16,8 @@ import { normalizeAuthor, slugifyName } from '../utils/articles';
 import carlMasters from '../assets/team/carl-masters.jpg';
 import ruoanLi from '../assets/team/ruoan-li.jpg';
 import uchidaTerence from '../assets/team/uchida-terence.jpg';
-import bhushithGujjalaHari from '../assets/team/bhushith-gujjala-hari.jpg';
 import jasonSpond from '../assets/team/jason-spond.jpg';
 import jamesTablang from '../assets/team/james-tablang.jpg';
-import cassadyMead from '../assets/team/cassady-mead.jpg';
 
 // A circular icon button under a member's bio. `type` picks the brand logo
 // (see the ICONS map in src/components/SocialIcons.astro for supported types:
@@ -107,48 +105,8 @@ export const team: TeamMember[] = [
     ],
   },
   {
-    name: 'Ruoan Li',
-    role: { en: 'Vice President', ja: '副会長' },
-    bio: {
-      en: "I'm Ruoan, a second-year Computer Science major. I'm passionate about coding and understanding how secure systems work. Always down to chat about CS projects or collaborate on tech challenges!",
-      ja: "Ruoan です。コンピューターサイエンス専攻の2年生です。コードを書くことと、安全なシステムの仕組みを理解することに情熱をもっています。CS のプロジェクトの話や、技術的な課題での協力はいつでも大歓迎です。",
-    },
-    avatar: ruoanLi,
-    links: [
-      { type: 'email', href: 'mailto:ruoanli.an@gmail.com' },
-      { type: 'linkedin', href: 'https://www.linkedin.com/in/ruoan-li' },
-      { type: 'github', href: 'https://github.com/RuoanLi' },
-    ],
-  },
-  {
-    name: 'Uchida Terence',
-    role: { en: 'Member', ja: 'メンバー' },
-    bio: {
-      en: "Hi, Terence here, a third year Computer Science major at TUJ. Currently, doing an intern at a HK startup and working part-time at Brandy Melville.",
-      ja: "こんにちは、Terence です。TUJ でコンピューターサイエンスを専攻する3年生です。現在は香港のスタートアップでインターンをしながら、Brandy Melville でアルバイトもしています。",
-    },
-    avatar: uchidaTerence,
-    links: [
-      { type: 'email', href: 'mailto:uchidaterence@gmail.com' },
-      { type: 'linkedin', href: 'https://www.linkedin.com/in/terence-win-5b212b2b7/' },
-    ],
-  },
-  {
-    name: 'Bhushith Gujjala Hari',
-    role: { en: 'Member', ja: 'メンバー' },
-    bio: {
-      en: "Hello, I'm a passionate computer science student who is interested in Machine Learning and Game Development. I am also the leader of the CS Society and help organize hackathons and other events. I am currently in my fourth year Computer Science major with experience from multiple solo projects, 2 research projects in Machine Learning, and two internships. Outside of work and University, I love to make pixel art and code games as a hobby.",
-      ja: "こんにちは。機械学習とゲーム開発に関心をもつ、コンピューターサイエンスの学生です。CS Society の代表も務めており、ハッカソンなどのイベント運営にも携わっています。現在は4年生で、複数の個人プロジェクト、機械学習の研究プロジェクト2件、インターンシップ2回の経験があります。大学や仕事を離れたときは、ドット絵を描いたり、趣味でゲームを作ったりしています。",
-    },
-    avatar: bhushithGujjalaHari,
-    links: [
-      { type: 'linkedin', href: 'https://www.linkedin.com/in/bhushith-gujjala-hari-9a5876276' },
-      { type: 'github', href: 'https://github.com/teddyboy999' },
-    ],
-  },
-  {
     name: 'Jason Spond',
-    role: { en: 'Member', ja: 'メンバー' },
+    role: { en: 'Vice President', ja: '副会長' },
     bio: {
       en: "Hello, my name's Jason. I come from Denver, Colorado, and after graduating high school I wasn't sure what I wanted to do professionally, so I joined the United States Air Force. While there, I spent 5 years maintaining guidance, control, electrical, and communication/navigation systems. I was very fortunate to support and travel with cargo aircraft in support of missions throughout Asia and the continental United States. I'm currently in pursuit of translating and honing my skills in the world of cyber security and computer programming.",
       ja: "こんにちは、Jason です。コロラド州デンバー出身です。高校卒業後、将来の進路が決まっていなかったこともあり、アメリカ空軍に入隊しました。在籍中の5年間は、誘導・制御・電気系統、そして通信・航法システムの整備を担当しました。輸送機に同行し、アジア各地とアメリカ本土での任務を支援できたことは、とても恵まれた経験でした。現在は、そこで培った技術をサイバーセキュリティとプログラミングの世界に活かし、さらに磨きをかけようとしています。",
@@ -174,16 +132,30 @@ export const team: TeamMember[] = [
     ],
   },
   {
-    name: 'Cassady Mead',
+    name: 'Uchida Terence',
     role: { en: 'Member', ja: 'メンバー' },
     bio: {
-      en: 'Hello, I am a computer science major here at TUJ. Feel free to connect with me via the links below!',
-      ja: 'こんにちは。TUJ でコンピューターサイエンスを専攻しています。下のリンクからお気軽につながってください！',
+      en: "Hi, Terence here, a third year Computer Science major at TUJ. Currently, doing an intern at a HK startup and working part-time at Brandy Melville.",
+      ja: "こんにちは、Terence です。TUJ でコンピューターサイエンスを専攻する3年生です。現在は香港のスタートアップでインターンをしながら、Brandy Melville でアルバイトもしています。",
     },
-    avatar: cassadyMead,
+    avatar: uchidaTerence,
     links: [
-      { type: 'linkedin', href: 'https://www.linkedin.com/in/ccmead/' },
-      { type: 'github', href: 'https://github.com/MyzTyn' },
+      { type: 'email', href: 'mailto:uchidaterence@gmail.com' },
+      { type: 'linkedin', href: 'https://www.linkedin.com/in/terence-win-5b212b2b7/' },
+    ],
+  },
+  {
+    name: 'Ruoan Li',
+    role: { en: 'Member', ja: 'メンバー' },
+    bio: {
+      en: "I'm Ruoan, a second-year Computer Science major. I'm passionate about coding and understanding how secure systems work. Always down to chat about CS projects or collaborate on tech challenges!",
+      ja: "Ruoan です。コンピューターサイエンス専攻の2年生です。コードを書くことと、安全なシステムの仕組みを理解することに情熱をもっています。CS のプロジェクトの話や、技術的な課題での協力はいつでも大歓迎です。",
+    },
+    avatar: ruoanLi,
+    links: [
+      { type: 'email', href: 'mailto:ruoanli.an@gmail.com' },
+      { type: 'linkedin', href: 'https://www.linkedin.com/in/ruoan-li' },
+      { type: 'github', href: 'https://github.com/RuoanLi' },
     ],
   },
 ];
