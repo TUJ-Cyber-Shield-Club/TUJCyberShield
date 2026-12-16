@@ -6,7 +6,7 @@
 
 Students, alumni and the wider public are welcome to [message the club on Instagram](https://www.instagram.com/tuj_cyber_shield_club/). Include the page link, what you noticed and a public source if available. For a display problem, mention the browser and device. Please send suggestions this way instead of opening a pull request.
 
-Keep passwords, personal records, private screenshots and confidential sources out of messages and public issues. For a security concern, [email the website developer](mailto:carl.masters.dev@protonmail.com) with a brief description and ask how to share sensitive details privately.
+Keep passwords, personal records, private screenshots and confidential sources out of messages and public issues. For a security concern, [email the website developer](mailto:carlmasters.dev@tuta.com) with a brief description and ask how to share sensitive details privately.
 
 ## Club members
 
