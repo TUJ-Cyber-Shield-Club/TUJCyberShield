@@ -110,6 +110,10 @@ export const ja: Dictionary = {
   'team.h1': 'メンバー紹介',
   'team.lede':
     'Cyber Shield は、すべて学生の手で執筆・編集されています。脅威を調査し、ガイドを書き、毎号を予定どおり届けているメンバーを紹介します。',
+  'team.active': '現役メンバー',
+  'team.graduated': '卒業メンバー',
+  'team.former': '元メンバー',
+  'team.archiveNote': '卒業したメンバーのプロフィールは、TUJ 在学当時の自己紹介を掲載しています。',
   'team.more': 'プロフィール',
   'team.readMore': '{name} さんについて詳しく見る',
   'team.viewPhoto': '{name} さんの写真を大きく表示',

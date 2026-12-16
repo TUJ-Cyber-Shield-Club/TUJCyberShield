@@ -137,6 +137,10 @@ export const en = {
   'team.h1': 'Meet the team',
   'team.lede':
     "Cyber Shield is written and edited entirely by students. Here's who researches the threats, writes the guides, and keeps each issue on schedule.",
+  'team.active': 'Active members',
+  'team.graduated': 'Graduated members',
+  'team.former': 'Former member',
+  'team.archiveNote': 'These profiles preserve the bios our graduates shared while they were at TUJ.',
   'team.more': 'Full bio',
   'team.readMore': 'Read more about {name}',
   'team.viewPhoto': 'View a larger photo of {name}',

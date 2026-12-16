@@ -27,11 +27,17 @@ const members = team.map((member) => {
   const slug = memberSlug(member);
   return {
     ...member,
+    roleLabel: member.graduated ? t('team.former') : localized(member.role, lang),
     id: `member-${slug}`,
     photoId: `photo-${slug}`,
     articles: articlesByAuthor(published, [member.name, ...(member.authorNames ?? [])]),
   };
 });
+
+const groups = [
+  { id: 'active', title: t('team.active'), people: members.filter(m => !m.graduated) },
+  { id: 'graduated', title: t('team.graduated'), people: members.filter(m => m.graduated) },
+].filter(group => group.people.length > 0);
 
 export const getStaticPaths = localeStaticPaths;
 ---
@@ -46,54 +52,60 @@ export const getStaticPaths = localeStaticPaths;
     <p class="lede">{t('team.lede')}</p>
   </header>
 
-  <ul class="team-grid">
-    {
-      members.map((member) => (
-        <li class="member">
-          {/* Covers the whole card so any click opens the popup. Social links
-              sit above it (see .member-links) and stay individually clickable. */}
-          <button
-            type="button"
-            class="member-open"
-            data-open={member.id}
-            aria-haspopup="dialog"
-          >
-            <span class="visually-hidden">{t('team.readMore', { name: member.name })}</span>
-          </button>
-          {/* Sits above .member-open so the photo opens the photo popup
-              rather than the member popup. */}
-          <button
-            type="button"
-            class="avatar-frame avatar-button"
-            data-open={member.photoId}
-            aria-haspopup="dialog"
-            aria-label={t('team.viewPhoto', { name: member.name })}
-          >
-            <Image
-              class="avatar"
-              src={member.avatar}
-              alt={t('team.photoOf', { name: member.name })}
-              width="480"
-              height="480"
-              fit="cover"
-              loading="lazy"
-            />
-          </button>
-          <div class="member-body">
-            <h2>{member.name}</h2>
-            <p class="role">{localized(member.role, lang)}</p>
-            <p class="bio bio--card">{localized(member.bio, lang)}</p>
-            <span class="member-more" aria-hidden="true">{t('team.more')} →</span>
-            <div class="member-foot">
-              <div class="member-links">
-                <SocialIcons links={member.links} name={member.name} lang={lang} />
+  {groups.map(({ id, title, people }) => (
+    <section class="roster" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      {id === 'graduated' && <p class="archive-note">{t('team.archiveNote')}</p>}
+      <ul class="team-grid">
+        {
+          people.map((member) => (
+            <li class="member">
+              {/* Covers the whole card so any click opens the popup. Social links
+                  sit above it (see .member-links) and stay individually clickable. */}
+              <button
+                type="button"
+                class="member-open"
+                data-open={member.id}
+                aria-haspopup="dialog"
+              >
+                <span class="visually-hidden">{t('team.readMore', { name: member.name })}</span>
+              </button>
+              {/* Sits above .member-open so the photo opens the photo popup
+                  rather than the member popup. */}
+              <button
+                type="button"
+                class="avatar-frame avatar-button"
+                data-open={member.photoId}
+                aria-haspopup="dialog"
+                aria-label={t('team.viewPhoto', { name: member.name })}
+              >
+                <Image
+                  class="avatar"
+                  src={member.avatar}
+                  alt={t('team.photoOf', { name: member.name })}
+                  width="480"
+                  height="480"
+                  fit="cover"
+                  loading="lazy"
+                />
+              </button>
+              <div class="member-body">
+                <h3>{member.name}</h3>
+                <p class="role">{member.roleLabel}</p>
+                <p class="bio bio--card">{localized(member.bio, lang)}</p>
+                <span class="member-more" aria-hidden="true">{t('team.more')} →</span>
+                <div class="member-foot">
+                  <div class="member-links">
+                    <SocialIcons links={member.links} name={member.name} lang={lang} />
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </li>
-      ))
-    }
-  </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  ))}
 
   {/* One popup per member. Hidden until opened, and inert without JS — the
       cards above already carry the same bio and links. */}
@@ -132,7 +144,7 @@ export const getStaticPaths = localeStaticPaths;
 
             <div class="modal-id">
               <h2 id={`${member.id}-name`}>{member.name}</h2>
-              <p class="role">{localized(member.role, lang)}</p>
+              <p class="role">{member.roleLabel}</p>
             </div>
 
             <div class="modal-social">
@@ -190,7 +202,7 @@ export const getStaticPaths = localeStaticPaths;
         />
         <p class="photo-caption databar">
           <span>{member.name}</span>
-          <span>{localized(member.role, lang)}</span>
+          <span>{member.roleLabel}</span>
         </p>
       </dialog>
     ))
@@ -220,6 +232,25 @@ export const getStaticPaths = localeStaticPaths;
     color: var(--text-muted);
   }
 
+  .roster > h2 {
+    font-size: clamp(1.85rem, 3vw, 2.45rem);
+    text-align: center;
+  }
+
+  .archive-note {
+    margin: 0.75rem auto 0;
+    max-width: 38rem;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--text-muted);
+  }
+
+  .roster + .roster {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--line);
+  }
+
   /* Three across on wide screens, two on tablets, one on phones. A wrapping
      flex row rather than a grid, so an incomplete last row (five members:
      three, then two) sits centred instead of leaving a gap on the right. */
@@ -227,7 +258,7 @@ export const getStaticPaths = localeStaticPaths;
     --cols: 2;
     --gap: clamp(1.4rem, 3.2vw, 2.65rem);
     list-style: none;
-    margin: 0;
+    margin: 2rem 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -338,7 +369,7 @@ export const getStaticPaths = localeStaticPaths;
     padding: 1.2rem 0 0;
   }
 
-  .member-body h2 {
+  .member-body h3 {
     font-size: 1.75rem;
   }
 
@@ -407,7 +438,7 @@ export const getStaticPaths = localeStaticPaths;
       display: contents;
     }
 
-    .member-body h2 {
+    .member-body h3 {
       grid-column: 2;
       align-self: end;
     }

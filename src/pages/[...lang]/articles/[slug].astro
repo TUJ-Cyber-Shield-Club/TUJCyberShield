@@ -170,7 +170,7 @@ export async function getStaticPaths() {
                   />
                   <span class="credit-text">
                     <span class="credit-name">{name}</span>
-                    <span class="credit-role">{localized(member.role, lang)}</span>
+                    <span class="credit-role">{member.graduated ? t('team.former') : localized(member.role, lang)}</span>
                     <span class="credit-cta">{t('article.viewProfile')} →</span>
                   </span>
                 </a>

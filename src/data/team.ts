@@ -8,11 +8,12 @@ import { normalizeAuthor, slugifyName } from '../utils/articles';
 // To update a member:
 //   1. Drop a real square photo into  src/assets/team/  (e.g. ruoan-li.jpg).
 //   2. Import it below and set it as that member's `avatar`.
-//   3. Replace "Insert bio here" with a real bio. Add or remove members freely.
-// The order here is the order they appear on the page.
-// Current avatars are placeholder initials. Swap in real photos when ready.
+//   3. Add a bio in both languages. Keep entries in display order.
+// When someone graduates, set graduated: true to keep their bylines linked.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import bhushithGujjalaHari from '../assets/team/bhushith-gujjala-hari.jpg';
+import cassadyMead from '../assets/team/cassady-mead.jpg';
 import carlMasters from '../assets/team/carl-masters.jpg';
 import ruoanLi from '../assets/team/ruoan-li.jpg';
 import uchidaTerence from '../assets/team/uchida-terence.jpg';
@@ -38,6 +39,7 @@ export type Localized = { en: string } & Partial<Record<LocaleCode, string>>;
 export interface TeamMember {
   name: string;
   role: Localized;
+  graduated?: boolean;
   bio: Localized;
   avatar: ImageMetadata;
   links?: SocialLink[];
@@ -156,6 +158,34 @@ export const team: TeamMember[] = [
       { type: 'email', href: 'mailto:ruoanli.an@gmail.com' },
       { type: 'linkedin', href: 'https://www.linkedin.com/in/ruoan-li' },
       { type: 'github', href: 'https://github.com/RuoanLi' },
+    ],
+  },
+  {
+    name: 'Bhushith Gujjala Hari',
+    graduated: true,
+    role: { en: 'Member', ja: 'メンバー' },
+    bio: {
+      en: "Hello, I'm a passionate computer science student who is interested in Machine Learning and Game Development. I am also the leader of the CS Society and help organize hackathons and other events. I am currently in my fourth year Computer Science major with experience from multiple solo projects, 2 research projects in Machine Learning, and two internships. Outside of work and University, I love to make pixel art and code games as a hobby.",
+      ja: "こんにちは。機械学習とゲーム開発に関心をもつ、コンピューターサイエンスの学生です。CS Society の代表も務めており、ハッカソンなどのイベント運営にも携わっています。現在は4年生で、複数の個人プロジェクト、機械学習の研究プロジェクト2件、インターンシップ2回の経験があります。大学や仕事を離れたときは、ドット絵を描いたり、趣味でゲームを作ったりしています。",
+    },
+    avatar: bhushithGujjalaHari,
+    links: [
+      { type: 'linkedin', href: 'https://www.linkedin.com/in/bhushith-gujjala-hari-9a5876276' },
+      { type: 'github', href: 'https://github.com/teddyboy999' },
+    ],
+  },
+  {
+    name: 'Cassady Mead',
+    graduated: true,
+    role: { en: 'Member', ja: 'メンバー' },
+    bio: {
+      en: 'Hello, I am a computer science major here at TUJ. Feel free to connect with me via the links below!',
+      ja: 'こんにちは。TUJ でコンピューターサイエンスを専攻しています。下のリンクからお気軽につながってください！',
+    },
+    avatar: cassadyMead,
+    links: [
+      { type: 'linkedin', href: 'https://www.linkedin.com/in/ccmead/' },
+      { type: 'github', href: 'https://github.com/MyzTyn' },
     ],
   },
 ];
