@@ -6,6 +6,8 @@ authors: ["Carl Masters"]
 tags: ["phishing", "email", "scams"]
 issue: "2026-10"
 order: 4
+coverImage: "../../../assets/illustrations/phishing.webp"
+coverAlt: "水面の上で釣り針に掛かった封筒。"
 draft: false
 ---
 

@@ -21,7 +21,7 @@ const joinForm =
   'https://docs.google.com/forms/d/e/1FAIpQLSf8e37fWWAWD6axVy3mzr_sbEWz8ce-pZ0NZT-cZfEaTNVqkA/viewform?usp=header';
 ---
 
-<aside class:list={['join', 'corner-frame', `join--${align}`]} aria-labelledby="join-heading">
+<aside class:list={['join', `join--${align}`]} aria-labelledby="join-heading">
   <Heading id="join-heading">{t('join.h')}</Heading>
   <p class="join-copy">{t('join.body')}</p>
   <div class="join-cta">
@@ -37,12 +37,8 @@ const joinForm =
 <style>
   .join {
     padding: clamp(1.75rem, 5vw, 2.75rem) clamp(1.5rem, 4vw, 2.5rem);
-    background:
-      linear-gradient(135deg, var(--accent-soft), transparent 55%),
-      var(--bg-raised);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    box-shadow: var(--edge-highlight), var(--shadow-rest);
+    background: var(--accent-soft);
+    border-radius: 0.8rem;
   }
 
   .join--center {
@@ -57,8 +53,7 @@ const joinForm =
   .join-copy {
     margin-top: 0.85rem;
     color: var(--text-muted);
-    font-family: var(--font-body);
-    font-size: 1.08rem;
+    font-size: 1rem;
     max-width: 34rem;
     text-wrap: pretty;
   }

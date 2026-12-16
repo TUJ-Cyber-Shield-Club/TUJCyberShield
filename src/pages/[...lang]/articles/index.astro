@@ -10,7 +10,9 @@ import { issueLabelIn, localePath, tagLabel } from '../../../i18n/utils';
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const articles = await getPublishedArticles(lang);
+const articles = (await getPublishedArticles(lang)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
 const tags = collectTags(articles);
 const issues = collectIssues(articles); // "YYYY-MM", newest first
 const hasArticles = articles.length > 0;
@@ -37,40 +39,11 @@ export const getStaticPaths = localeStaticPaths;
   {
     hasArticles ? (
       <>
-        {/* One panel for every way to narrow the list: search on top, then topics
-            and month side by side. Labels are visually hidden — the placeholder,
-            the chips and the select's own "All dates" say what each control is. */}
         <section class="filters" aria-label={t('articles.filters')}>
-          <Search lang={lang} />
-
-          <div class="filter-row">
-            <nav class="tag-filter" aria-label={t('articles.filterTag.aria')}>
-              <ul class="chips">
-                <li style="display:contents">
-                  <a class="chip" href={withBase(localePath(lang, '/articles/'))} aria-current="true">
-                    {t('articles.all')}
-                  </a>
-                </li>
-                {tags.map((tag) => (
-                  <li style="display:contents">
-                    <a class="chip" href={withBase(localePath(lang, `/tags/${tag}/`))}>
-                      {tagLabel(lang, tag)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <div
-              class="date-filter"
-              id="date-filter-wrap"
-              hidden
-              data-status-one={t('articles.status_one')}
-              data-status-other={t('articles.status_other')}
-            >
-              <label class="visually-hidden" for="date-filter">
-                {t('articles.filterMonth')}
-              </label>
+          <div class="fields">
+            <Search lang={lang} />
+            <div id="date-filter-wrap" hidden>
+              <label class="visually-hidden" for="date-filter">{t('articles.filterMonth')}</label>
               <select id="date-filter">
                 <option value="">{t('articles.allDates')}</option>
                 {issues.map((issue) => <option value={issue}>{issueLabelIn(lang, issue)}</option>)}
@@ -78,17 +51,31 @@ export const getStaticPaths = localeStaticPaths;
             </div>
           </div>
 
-          <p class="meta filter-status" id="filter-status" role="status" aria-live="polite" />
+          <nav aria-label={t('articles.filterTag.aria')}>
+            <ul class="chips">
+              <li><a class="chip" href={withBase(localePath(lang, '/articles/'))} aria-current="true" data-tag="">{t('articles.all')}</a></li>
+              {tags.map((tag) => (
+                <li>
+                  <a class="chip" href={withBase(localePath(lang, `/tags/${tag}/`))} data-tag={tag}>
+                    {tagLabel(lang, tag)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <p class="meta" id="filter-status" role="status" data-one={t('search.result_one')} data-many={t('search.result_other')} />
         </section>
 
         <ul class="card-grid">
-          {articles.map((article) => (
-            <ArticleCard article={article} headingLevel="h2" lang={lang} />
+          {articles.map((article, index) => (
+            <ArticleCard article={article} headingLevel="h2" lang={lang} searchable eager={index < 3} />
           ))}
         </ul>
 
         <p class="meta empty-state" id="filter-empty" hidden>
           {t('articles.empty')}
+          <a href={withBase(localePath(lang, '/articles/'))}>{t('home.browseAll')}</a>
         </p>
       </>
     ) : (
@@ -98,119 +85,151 @@ export const getStaticPaths = localeStaticPaths;
 </Base>
 
 <script>
+  // Match metadata locally and include full-text matches from the
+  // production index. Keep one list so topic, month and search work together.
+  type Match = { url: string; plain_excerpt: string; sub_results: { url: string; title: string }[] };
+  type Hit = { data(): Promise<Match> };
   const wrap = document.getElementById('date-filter-wrap');
-  const select = document.getElementById('date-filter') as HTMLSelectElement | null;
+  const select = document.querySelector<HTMLSelectElement>('#date-filter');
+  const search = document.querySelector<HTMLInputElement>('#search-box-input');
   const status = document.getElementById('filter-status');
   const empty = document.getElementById('filter-empty');
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('.card-grid > .card'));
+  const topics = document.querySelectorAll<HTMLAnchorElement>('[data-tag]');
+  const normalize = (text: string) => text.normalize('NFKC').toLowerCase().trim();
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.card-grid > .card'), card => ({
+    card,
+    text: normalize(card.textContent + ' ' + card.dataset.keywords),
+    tags: card.dataset.tags?.split(' ') ?? [],
+    path: card.querySelector('a')!.pathname,
+    summary: card.querySelector<HTMLElement>('.summary')!,
+    original: card.querySelector('.summary')!.textContent,
+    sections: card.querySelector<HTMLElement>('[data-matches]')!,
+  }));
 
-  if (wrap && select && status && empty) {
-    // Progressive enhancement: only reveal the control once JS can drive it.
+  if (wrap && select && search && status && empty) {
     wrap.hidden = false;
+    search.closest('label')!.hidden = false;
+
+    let tag = '';
+    let timer = 0;
+    let revision = 0;
+    let fullText = new Map<string, Match>();
 
     const apply = () => {
-      const value = select.value;
+      const query = normalize(search.value);
+      const words = query.split(/\s+/);
       let shown = 0;
-      for (const card of cards) {
-        const match = value === '' || card.dataset.issue === value;
-        card.hidden = !match;
-        if (match) shown += 1;
+      for (const { card, tags, text, path, summary, original, sections } of cards) {
+        const match = fullText.get(path);
+        summary.textContent = match?.plain_excerpt || original;
+        sections.replaceChildren();
+        for (const part of match?.sub_results ?? []) {
+          const hash = new URL(part.url, location.origin).hash;
+          if (!hash) continue;
+          const link = document.createElement('a');
+          link.href = path + hash;
+          link.textContent = part.title;
+          sections.append(link);
+        }
+        sections.hidden = !sections.childElementCount;
+        card.hidden = Boolean(
+          (select.value && card.dataset.issue !== select.value) ||
+          (tag && !tags.includes(tag)) ||
+          !(fullText.has(path) || words.every(word => text.includes(word)))
+        );
+        if (!card.hidden) shown++;
       }
       empty.hidden = shown !== 0;
-      if (value === '') {
-        status.textContent = '';
-      } else {
-        const label = select.options[select.selectedIndex].text;
-        // Templates come from the server so this stays in the page's language.
-        const template =
-          (shown === 1 ? wrap.dataset.statusOne : wrap.dataset.statusOther) ??
-          '{count} articles from {label}.';
-        status.textContent = template
-          .replace('{count}', String(shown))
-          .replace('{label}', label);
-      }
+      const label = shown === 1 ? status.dataset.one : status.dataset.many;
+      status.textContent = query || tag || select.value ? label?.replace('{count}', String(shown)) ?? '' : '';
     };
 
+    const updateSearch = () => {
+      const version = ++revision;
+      window.clearTimeout(timer);
+      fullText.clear();
+      const query = search.value.trim();
+      const index = search.dataset.index;
+      if (!query || !index) {
+        apply();
+        return;
+      }
+      timer = window.setTimeout(async () => {
+        try {
+          const pagefind = await import(/* @vite-ignore */ index);
+          const { results }: { results: Hit[] } = await pagefind.search(query);
+          const matches = await Promise.all(results.map(hit => hit.data()));
+          if (version !== revision) return;
+          fullText = new Map(matches.map(match => [new URL(match.url, location.origin).pathname, match]));
+        } catch {
+          // A missing index still leaves title, author and topic search.
+          if (version !== revision) return;
+          search.placeholder = search.dataset.fallback ?? '';
+        }
+        apply();
+      }, 130);
+    };
+
+    for (const topic of topics) {
+      topic.addEventListener('click', (event) => {
+        // Real tag links remain available for new tabs and without JavaScript.
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+        event.preventDefault();
+        tag = topic.dataset.tag ?? '';
+        for (const item of topics) item.removeAttribute('aria-current');
+        topic.setAttribute('aria-current', 'true');
+        apply();
+      });
+    }
+
     select.addEventListener('change', apply);
+    search.addEventListener('input', updateSearch);
+    window.addEventListener('pageshow', event => { if (event.persisted) updateSearch(); });
+    updateSearch();
   }
 </script>
 
 <style>
-  .masthead h1 {
-    font-size: clamp(2.4rem, 5.6vw, 3.6rem);
-  }
-
-  .masthead-meta {
-    margin-top: 1rem;
-  }
+  .masthead h1 { font-size: clamp(2.4rem, 5.6vw, 3.6rem); }
+  .masthead-meta { margin-top: 0.8rem; }
 
   .filters {
     display: grid;
-    gap: 0.9rem;
-    margin-block: 1.75rem 2rem;
-    padding: 1rem;
-    background: var(--bg-raised);
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    gap: 1.25rem;
+    margin-block: 1.75rem 2.25rem;
   }
 
-  .filter-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.25rem;
+  .fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
   }
 
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: 0.5rem;
     list-style: none;
-    margin: 0;
     padding: 0;
   }
 
-  /* `display: block` on the wrapper would defeat its hidden attribute. */
-  .date-filter[hidden] {
-    display: none;
-  }
-
   select {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    width: 100%;
+    height: 100%;
+    font-size: 1rem;
     color: var(--text);
-    background: var(--bg);
+    background: var(--bg-raised);
     border: 1px solid var(--control-border);
-    border-radius: 6px;
-    padding: 0.5rem 2.4rem 0.5rem 0.9rem;
+    border-radius: 0.6rem;
+    padding: 0.7rem 1.2rem;
     cursor: pointer;
-    /* custom chevron so the control matches both themes */
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2359626f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.75rem center;
   }
 
-  select:hover {
-    border-color: var(--accent);
-  }
-
-  /* iOS Safari zooms the page when a focused control is under 16px. */
-  @media (pointer: coarse) {
-    select {
-      font-size: 16px;
-    }
-  }
-
-  .filter-status:empty {
-    display: none;
-  }
-
-  .empty-state {
-    margin-top: 1rem;
+  select:hover { border-color: var(--accent); }
+  #filter-status:empty, .fields:not(:has(> :not([hidden]))) { display: none; }
+  .empty-state { font-size: 1rem; }
+  .empty-state a { margin-left: 0.5rem; }
+  @media (max-width: 42rem) {
+    .fields { grid-template-columns: 1fr; gap: 0.7rem; }
   }
 </style>

@@ -20,20 +20,22 @@ npm run preview  # serve the production build locally
 Notes:
 
 - In `npm run dev`, draft articles (`draft: true`) are visible so writers can preview them. Production builds exclude drafts from pages, sitemap, and search.
-- The search box only works after `npm run build` (the index is generated then). Use `npm run preview` to test it locally.
+- Use the search icon or **Ctrl/⌘ + K** to find articles by title, author, or topic. This works in development. To test full-text search and links to matching sections on the Articles page, run `npm run build` and then `npm run preview`.
 - If an article's frontmatter is invalid (missing title, description over 160 characters, bad date, etc.), the build fails with a message naming the file and field. That's intentional — fix the frontmatter and rebuild.
 
 ## How the site is organized
 
 ```
 src/content/articles/   ← one Markdown file per article (see PUBLISHING.md)
-src/assets/             ← the club logo + article cover images
+src/assets/             ← club logo, illustrated covers, home artwork, and portraits
 src/pages/              ← page templates (home, articles, issues, tags, about, 404)
 src/components/         ← header, footer, cards, search, theme toggle
 src/styles/             ← design tokens and global CSS
 public/                 ← favicons, robots.txt, social-preview image
 .github/workflows/      ← automatic deployment
 ```
+
+The homepage switches between day and night illustrations with the selected theme. The About page loads its interactive crest on devices with a hover pointer and WebGL. It uses a static image when motion is reduced or data saver is enabled.
 
 ## Deployment
 

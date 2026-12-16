@@ -8,6 +8,8 @@ tags: ["privacy"]
 issue: "2026-10"
 order: 1
 featured: true
+coverImage: "../../../assets/illustrations/rail.webp"
+coverAlt: "東京の通勤電車で乗客の頭上に設置されたドーム型カメラ。"
 draft: false
 ---
 

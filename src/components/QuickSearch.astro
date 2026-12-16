@@ -1,0 +1,164 @@
+---
+import { articleSlug, getPublishedArticles, withBase } from '../utils/articles';
+import { localePath, tagLabel, useTranslations } from '../i18n/utils';
+import type { LocaleCode } from '../i18n/config';
+
+interface Props { lang: LocaleCode }
+const { lang } = Astro.props;
+const articles = await getPublishedArticles(lang);
+const t = useTranslations(lang);
+---
+
+{articles.length > 0 && (
+  <div class="finder" data-finder hidden>
+    <button type="button" class="trigger" title={t('search.quick') + ' (Ctrl / ⌘ K)'} aria-label={t('search.quick')} aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <circle cx="10.6" cy="10.6" r="7.25" /><path d="M16 16l5 5" />
+      </svg>
+    </button>
+    <dialog aria-label={t('search.quick')} data-pagefind-ignore>
+      <div class="search-row">
+        <input autofocus type="search" placeholder={t('search.hint')} aria-label={t('search.hint')} />
+        <button type="button" class="close" aria-label={t('search.close')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <p class="visually-hidden" role="status" data-one={t('search.result_one')} data-many={t('search.result_other')}></p>
+      <ul>
+        {articles.map((article) => (
+          <li data-topics={article.data.tags.map((tag) => tagLabel(lang, tag)).join(' ')}>
+            <a href={withBase(localePath(lang, `/articles/${articleSlug(article)}/`))}>
+              {article.data.title}
+              <span class="meta">{article.data.authors.join(', ')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="no-matches" hidden>{t('search.empty')}</p>
+      <a class="archive" href={withBase(localePath(lang, '/articles/'))}>{t('home.browseAll')} <span aria-hidden="true">→</span></a>
+    </dialog>
+  </div>
+)}
+
+<script>
+  const finder = document.querySelector<HTMLElement>('[data-finder]');
+  if (finder) {
+    const dialog = finder.querySelector('dialog')!;
+    const input = finder.querySelector('input')!;
+    const empty = finder.querySelector<HTMLElement>('.no-matches')!;
+    const status = finder.querySelector<HTMLElement>('[role="status"]')!;
+    const items = Array.from(finder.querySelectorAll('li'), el => ({
+      el, text: (el.textContent + ' ' + el.dataset.topics).normalize('NFKC').toLowerCase()
+    }));
+
+    function filter() {
+      const words = input.value.normalize('NFKC').toLowerCase().trim().split(/\s+/);
+      let count = 0;
+      for (const { el, text } of items) {
+        el.hidden = !words.every(word => text.includes(word));
+        if (!el.hidden) count++;
+      }
+      empty.hidden = count > 0;
+      const label = count === 1 ? status.dataset.one : status.dataset.many;
+      status.textContent = count ? label?.replace('{count}', String(count)) ?? '' : empty.textContent;
+    }
+
+    function openSearch() {
+      if (document.querySelector('dialog[open]')) return;
+      input.value = '';
+      filter();
+      dialog.showModal();
+      input.focus();
+    }
+
+    finder.hidden = false;
+    finder.querySelector('.trigger')?.addEventListener('click', openSearch);
+    finder.querySelector('.close')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    input.addEventListener('input', filter);
+    dialog.querySelector('ul')!.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      const links = [...dialog.querySelectorAll<HTMLAnchorElement>('li:not([hidden]) a')];
+      const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+      if (event.key === 'ArrowUp' && i === 0) input.focus();
+      else links[i + (event.key === 'ArrowDown' ? 1 : -1)]?.focus();
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      const first = dialog.querySelector<HTMLAnchorElement>('li:not([hidden]) a');
+      if (event.key === 'Enter') first?.click();
+      if (event.key === 'ArrowDown' && first) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        openSearch();
+      }
+    });
+  }
+</script>
+
+<style>
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.65rem;
+    height: 2.65rem;
+    flex: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    background: transparent;
+  }
+
+  button:hover { color: var(--accent); background: var(--accent-soft); }
+  :global(html:has(.finder dialog[open])) { overflow: hidden; }
+
+  dialog {
+    width: min(36rem, 92vw);
+    max-height: 80dvh;
+    scroll-padding-top: 5rem;
+    overscroll-behavior: contain;
+    margin: min(12dvh, 7rem) auto auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    color: var(--text);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-lift);
+  }
+
+  dialog::backdrop { background: rgb(4 25 31 / 0.54); backdrop-filter: blur(4px); }
+  .search-row {
+    position: sticky;
+    top: 0;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.85rem 1rem;
+    background: var(--bg-raised);
+    border-bottom: 1px solid var(--line);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.45rem;
+    border: 0;
+    background: transparent;
+    font-size: 1rem;
+  }
+
+  input::placeholder { color: var(--text-muted); }
+  ul { list-style: none; padding: 0; }
+  a, .no-matches:not([hidden]) { display: block; padding: 0.85rem 1.45rem; }
+  a { font-weight: 600; text-decoration: none; }
+  li a { color: var(--text); }
+  a:is(:hover, :focus-visible) { background: var(--accent-soft); outline-offset: -3px; }
+  .meta { display: block; font-weight: 450; font-size: 0.8rem; }
+  .archive { border-top: 1px solid var(--line); font-size: 0.9rem; }
+</style>

@@ -6,6 +6,8 @@ authors: ["Carl Masters"]
 tags: ["qr-codes", "phishing", "scams"]
 issue: "2026-10"
 order: 5
+coverImage: "../../../assets/illustrations/qr.webp"
+coverAlt: "線路沿いのポスターのQRコードを読み取るスマートフォン。"
 draft: false
 ---
 

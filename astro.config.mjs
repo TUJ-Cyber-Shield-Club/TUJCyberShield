@@ -39,8 +39,8 @@ export default defineConfig({
   },
   vite: {
     build: {
-      // three.js (the home page's 3D crest, src/scripts/crest-scene.ts) is a
-      // ~510 KB chunk, ~130 KB gzipped. It's lazy-loaded on the home page
+      // three.js (the About page's 3D crest, src/scripts/crest-scene.ts) is a
+      // ~510 KB chunk, ~130 KB gzipped. It's lazy-loaded on the About page
       // only, so the default 500 KB warning is expected noise.
       chunkSizeWarningLimit: 600,
     },

@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets';
+import day from '../assets/illustrations/tokyo-owl.webp';
+import night from '../assets/illustrations/tokyo-night.webp';
+
+const sizes = '(max-width: 760px) 100vw, (min-width: 1600px) 960px, 61vw';
+---
+
+<div class="print" aria-hidden="true">
+  <Image src={day} alt="" widths={[480, 800, 1200, day.width]} sizes={sizes} loading="eager" class="day" />
+  <Image src={night} alt="" widths={[480, 800, 1200, night.width]} sizes={sizes} loading="eager" class="night" />
+  <svg class="flock" viewBox="0 0 104 55" fill="currentColor" focusable="false">
+    <path d="M32 14Q43 12 50 20 55 10 71 7 57 13 52 23L48 24Q43 17 32 14Z"/>
+    <path d="M71 31Q78 29 84 34 90 26 101 26 90 29 85 37L82 37Q78 32 71 31Z"/>
+    <path d="M1 45Q7 43 12 47 16 42 23 42 16 45 13 50L11 50Q8 47 1 45Z"/>
+  </svg>
+</div>
+
+<style>
+  .print {
+    position: absolute;
+    inset: 0 0 0 auto;
+    height: 100%;
+    aspect-ratio: 1.5;
+    max-width: 61%;
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent, #000 34%);
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 80% center;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  .flock {
+    position: absolute;
+    top: 27%;
+    left: 23%;
+    width: 10%;
+    color: var(--text);
+    opacity: 0.75;
+  }
+
+  /* A single glide on arrival. Keep the skyline and all reading surfaces still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .flock { animation: glide 3.5s cubic-bezier(0.18, 0.64, 0.24, 1) both; }
+    @keyframes glide {
+      from { opacity: 0; transform: translate(-65%, 60%) rotate(6deg); }
+      to { opacity: 0.75; transform: none; }
+    }
+  }
+
+  .night { opacity: 0; }
+
+  :global([data-theme='dark']) .night { opacity: 1; }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .night { opacity: 1; }
+  }
+
+  @media (min-width: 761px) and (max-width: 66rem) {
+    .print { mask-image: linear-gradient(to right, transparent 8%, black 39%); }
+    .flock { display: none; }
+  }
+
+  @media (min-width: 105rem) {
+    .print {
+      right: calc(50% - 52.5rem);
+      mask-image: linear-gradient(to right, transparent, black 33%, black 89%, transparent);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .print {
+      position: relative;
+      width: 100%;
+      max-width: none;
+      height: auto;
+      margin-top: 0.5rem;
+      mask-image: linear-gradient(to bottom, transparent, black 2%);
+    }
+  }
+</style>

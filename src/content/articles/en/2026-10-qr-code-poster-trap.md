@@ -6,6 +6,8 @@ authors: ["Carl Masters"]
 tags: ["qr-codes", "phishing", "scams"]
 issue: "2026-10"
 order: 5
+coverImage: "../../../assets/illustrations/qr.webp"
+coverAlt: "A phone scanning a QR code on a poster by the railway."
 draft: false
 ---
 

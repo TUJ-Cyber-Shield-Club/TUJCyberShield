@@ -7,6 +7,8 @@ authors: ["James Tablang"]
 tags: ["networking"]
 issue: "2026-10"
 order: 2
+coverImage: "../../../assets/illustrations/ports.webp"
+coverAlt: "An orange Ethernet cable plugged into a network switch."
 draft: false
 ---
 

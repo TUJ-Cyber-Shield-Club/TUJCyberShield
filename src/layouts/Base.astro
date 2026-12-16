@@ -116,11 +116,32 @@ const alternates = LOCALES.map((l) => ({
         }
       })();
     </script>
+
+    <script is:inline>
+      // Give only the visible, selected story a shared transition. All other
+      // navigations stay instant, including jumps within a long article.
+      window.addEventListener('pageswap', (event) => {
+        const transition = event.viewTransition;
+        if (!transition) return;
+        const url = event.activation?.entry.url;
+        const path = url && new URL(url).pathname;
+        const art = Array.from(document.querySelectorAll('[data-cover-for]'))
+          .find((element) => element.dataset.coverFor === path);
+        const rect = art?.getBoundingClientRect();
+        if (!rect || rect.bottom < 80 || rect.top >= innerHeight ||
+            document.querySelector('dialog[open]') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          transition.skipTransition();
+          return;
+        }
+        art.style.viewTransitionName = 'story-art';
+        transition.finished.finally(() => art.style.removeProperty('view-transition-name'));
+      });
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">{t('skip.content')}</a>
     <Header lang={lang} langTarget={langTarget} />
-    <main id="main" class="wrap">
+    <main id="main" class:list={[stripLocale(Astro.url.pathname) === '/' ? 'home-main' : 'wrap']}>
       {
         lang !== DEFAULT_LOCALE && (
           <p class="mt-notice">
@@ -135,35 +156,16 @@ const alternates = LOCALES.map((l) => ({
     </main>
     <Footer lang={lang} />
 
-    <script>
-      // Site-wide ambient behavior, progressive enhancement only:
-      //  1. The header solidifies once the page scrolls.
-      //  2. [data-reveal] elements fade up on first intersection (staggered
-      //     via --reveal-delay). Without JS everything is simply visible.
-      const header = document.querySelector('.site-header');
-      const setScrolled = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
-      setScrolled();
-      window.addEventListener('scroll', setScrolled, { passive: true });
-
-      const revealItems = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
-      if (revealItems.length > 0) {
-        if ('IntersectionObserver' in window) {
-          const observer = new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries) {
-                if (entry.isIntersecting) {
-                  entry.target.classList.add('is-in');
-                  observer.unobserve(entry.target);
-                }
-              }
-            },
-            { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
-          );
-          for (const el of revealItems) observer.observe(el);
-        } else {
-          for (const el of revealItems) el.classList.add('is-in');
-        }
-      }
-    </script>
   </body>
 </html>
+
+<style>
+  .home-main { padding-top: 0; }
+  .home-main .mt-notice {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+</style>

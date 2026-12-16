@@ -33,7 +33,7 @@ const here = target ?? stripLocale(Astro.url.pathname);
       <circle cx="12" cy="12" r="9"></circle>
       <path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"></path>
     </svg>
-    <span class="lang-code">{current.native}</span>
+    <span class="lang-code">{current.code.toUpperCase()}</span>
     <svg class="lang-caret" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M6 9l6 6 6-6"></path>
     </svg>
@@ -50,7 +50,8 @@ const here = target ?? stripLocale(Astro.url.pathname);
             aria-current={locale.code === lang ? 'true' : undefined}
           >
             <span class="lang-native">{locale.native}</span>
-            <span class="lang-name">{locale.name}</span>
+            {locale.native !== locale.name && <span class="lang-name">{locale.name}</span>}
+            {locale.code === lang && <span class="check" aria-hidden="true">✓</span>}
           </a>
         </li>
       ))
@@ -67,9 +68,9 @@ const here = target ?? stripLocale(Astro.url.pathname);
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    height: 2.3rem;
-    padding-inline: 0.6rem;
-    border: 1px solid var(--control-border);
+    height: 2.65rem;
+    padding-inline: 0.45rem;
+    border: none;
     border-radius: 6px;
     color: var(--text);
     font-size: 0.82rem;
@@ -77,7 +78,7 @@ const here = target ?? stripLocale(Astro.url.pathname);
     cursor: pointer;
     list-style: none;
     white-space: nowrap;
-    transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out),
+    transition: background-color var(--dur) var(--ease-out),
       color var(--dur) var(--ease-out);
   }
 
@@ -86,7 +87,6 @@ const here = target ?? stripLocale(Astro.url.pathname);
   }
 
   .lang summary:hover {
-    border-color: var(--accent);
     background: var(--accent-soft);
     color: var(--accent);
   }
@@ -121,6 +121,8 @@ const here = target ?? stripLocale(Astro.url.pathname);
     box-shadow: var(--shadow-lift);
   }
 
+  .check { margin-inline-start: auto; }
+
   .lang-menu a {
     display: flex;
     align-items: baseline;
@@ -150,16 +152,18 @@ const here = target ?? stripLocale(Astro.url.pathname);
   .lang-name {
     margin-inline-start: auto;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.7rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     opacity: 0.68;
   }
 
-  @media (max-width: 34rem) {
+  @media (max-width: 69.99rem) {
     .lang-menu {
       right: auto;
       left: 0;
+      bottom: calc(100% + 0.4rem);
+      top: auto;
     }
   }
 </style>
@@ -168,6 +172,9 @@ const here = target ?? stripLocale(Astro.url.pathname);
   // Progressive enhancement only — without this the <details> still opens and
   // every entry is still a working link.
   for (const picker of document.querySelectorAll<HTMLDetailsElement>('[data-lang-picker]')) {
+    picker.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !picker.contains(event.relatedTarget as Node)) picker.open = false;
+    });
     picker.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && picker.open) {
         // Marks the key as handled so an enclosing menu (the header's mobile

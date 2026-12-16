@@ -6,6 +6,8 @@ authors: ["Carl Masters"]
 tags: ["phishing", "email", "scams"]
 issue: "2026-10"
 order: 4
+coverImage: "../../../assets/illustrations/phishing.webp"
+coverAlt: "An envelope caught on a fishing hook above the water."
 draft: false
 ---
 

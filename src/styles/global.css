@@ -1,10 +1,5 @@
 @import './tokens.css';
 
-/* ===========================================================================
-   CYBER SHIELD — global stylesheet ("The Dossier" system)
-   Editorial broadsheet × security-ops console. See tokens.css for the story.
-   =========================================================================== */
-
 /* --- reset ---------------------------------------------------------------- */
 
 *,
@@ -40,34 +35,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* The signature backdrop: a faint engineering grid over the page, fading
-   towards the fold, with a whisper of phosphor light from the top — the
-   console glow, kept quiet so prose always wins. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 100% 90% at 50% 0%, black 0%, black 55%, transparent 100%);
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -3;
-  pointer-events: none;
-  background:
-    radial-gradient(60rem 26rem at 85% -8%, var(--glow-fx), transparent 60%),
-    radial-gradient(50rem 22rem at 8% -10%, var(--glow-fx), transparent 55%);
-  opacity: 0.9;
-}
-
 img,
 svg,
 video {
@@ -85,18 +52,20 @@ select {
 
 /* --- base type & links ----------------------------------------------------- */
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-display);
-  font-weight: 720;
-  line-height: 1.08;
-  letter-spacing: -0.022em;
+h1, h2, h3, h4 {
+  font-family: var(--font-title);
+  font-weight: 620;
+  line-height: 1.09;
+  letter-spacing: -0.041em;
   text-wrap: balance;
-  /* Japanese must not break before closing brackets or after opening ones;
-     `strict` applies the full kinsoku rules rather than the loose default. */
   line-break: strict;
+}
+
+:is(h1, h2, h3, h4):lang(ja) {
+  letter-spacing: 0;
+  line-height: 1.38;
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
 }
 
 a {
@@ -125,9 +94,9 @@ a:hover {
 
 .wrap {
   width: 100%;
-  max-width: 74rem;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  padding-inline: var(--gutter);
 }
 
 main {
@@ -139,80 +108,30 @@ main {
   margin-top: clamp(3rem, 8vw, 5.5rem);
 }
 
-/* --- signature 1: the kicker ------------------------------------------------ */
-/* The terminal-prompt label. Mono, uppercase, "//" prompt glyph; the lead
-   variant trails a hairline across the page like a ruled ledger line. */
-
+/* Section headings and secondary publication details */
 .kick {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 650;
 }
 
-.kick::before {
-  content: '//';
-  opacity: 0.55;
-  letter-spacing: 0;
+.kick--lead {
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  color: var(--text);
 }
-
-.kick a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.kick a:hover {
-  color: var(--accent-strong);
-  text-decoration: underline;
-}
-
-/* trailing rule — used as a section heading */
-.kick--lead::after {
-  content: '';
-  height: 1px;
-  flex: 1;
-  background: var(--line);
-}
-
-/* centered variant for mastheads */
-.kick--center {
-  justify-content: center;
-}
-
-.kick--center::after {
-  content: '//';
-  opacity: 0.55;
-  letter-spacing: 0;
-}
-
-/* --- signature 2: the databar ----------------------------------------------- */
-/* A strip of mono metadata separated by cropped diamonds — the "file header"
-   of a dossier. Use for article meta, hero readouts, the footer baseline. */
 
 .databar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 450;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  gap: 0.35rem 0;
+  font-size: 0.86rem;
   color: var(--text-muted);
 }
 
 .databar > * + *::before {
-  content: '▪';
-  color: var(--accent);
-  margin-inline: 0.6rem;
-  font-size: 0.6rem;
-  vertical-align: 0.12em;
+  content: '·';
+  margin-inline: 0.55rem;
 }
 
 .databar b {
@@ -220,63 +139,23 @@ main {
   font-weight: 600;
 }
 
-/* --- signature 3: corner ticks ---------------------------------------------- */
-/* Four L-shaped registration corners, as on a surveillance frame or a
-   technical drawing. Drawn purely with gradients so it needs no markup;
-   apply to any positioned element. */
-
-.corner-frame {
-  position: relative;
-  --tick: var(--line-strong);
-  background-image:
-    linear-gradient(90deg, var(--tick), var(--tick)),
-    linear-gradient(var(--tick), var(--tick)),
-    linear-gradient(90deg, var(--tick), var(--tick)),
-    linear-gradient(var(--tick), var(--tick)),
-    linear-gradient(90deg, var(--tick), var(--tick)),
-    linear-gradient(var(--tick), var(--tick)),
-    linear-gradient(90deg, var(--tick), var(--tick)),
-    linear-gradient(var(--tick), var(--tick));
-  background-repeat: no-repeat;
-  background-size:
-    16px 2px, 2px 16px,
-    16px 2px, 2px 16px,
-    16px 2px, 2px 16px,
-    16px 2px, 2px 16px;
-  background-position:
-    left 0 top 0, left 0 top 0,
-    right 0 top 0, right 0 top 0,
-    left 0 bottom 0, left 0 bottom 0,
-    right 0 bottom 0, right 0 bottom 0;
-}
-
 /* --- chips & meta ------------------------------------------------------------ */
 
 .chip {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.2em;
-  padding: 0.24rem 0.7rem;
-  border: 1px solid var(--control-border);
-  border-radius: 999px;
-  background: transparent;
+  align-items: center;
+  min-height: 2.35rem;
+  padding: 0.32rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2rem;
+  font-size: 0.865rem;
+  font-weight: 520;
   color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 450;
-  letter-spacing: 0.03em;
   text-decoration: none;
-  transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out),
-    background var(--dur) var(--ease-out);
 }
+.chip:lang(en) { text-transform: capitalize; }
 
-.chip::before {
-  content: '#';
-  color: var(--accent);
-  opacity: 0.7;
-}
-
-a.chip:hover {
+a.chip:not([aria-current]):hover {
   border-color: var(--accent);
   color: var(--accent-strong);
   background: var(--accent-soft);
@@ -286,11 +165,6 @@ a.chip:hover {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-contrast);
-}
-
-.chip[aria-current='true']::before {
-  color: inherit;
-  opacity: 0.8;
 }
 
 .meta {
@@ -304,78 +178,43 @@ a.chip:hover {
 }
 
 /* --- buttons ------------------------------------------------------------------ */
-/* Machined keys: a soft radius, a hairline top highlight, and a shadow that
-   lifts on hover and collapses on press. No clip-path anywhere — it used to
-   cut through the border and, worse, clipped the focus ring out of existence
-   (outline-offset draws outside the border box, which the clip removed). */
-
 .button {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 1.35rem;
-  border: 1px solid var(--accent-strong);
-  border-radius: 6px;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.78rem 1.35rem;
+  min-height: 3rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
   background: var(--accent);
   color: var(--accent-contrast);
-  font-weight: 650;
-  font-size: 0.95rem;
-  letter-spacing: 0.005em;
+  font-weight: 630;
+  font-size: 0.94rem;
+  line-height: 1.4;
   text-decoration: none;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 1px 2px rgb(0 0 0 / 0.16),
-    0 6px 16px -6px rgb(0 0 0 / 0.3);
-  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out),
-    border-color var(--dur) var(--ease-out), transform 160ms var(--ease-out),
-    box-shadow var(--dur) var(--ease-out);
+  transition: transform 160ms var(--ease-out), background-color var(--dur) var(--ease-out);
 }
 
 .button:hover {
   background: var(--accent-strong);
-  border-color: var(--accent-strong);
   color: var(--accent-contrast);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
-    0 2px 4px rgb(0 0 0 / 0.18),
-    0 12px 26px -8px rgb(0 0 0 / 0.42);
 }
 
-/* The lift is pointer-only: on touch screens a tap leaves :hover stuck. */
-@media (hover: hover) and (pointer: fine) {
-  .button:hover {
-    transform: translateY(-1px);
-  }
-}
-
-/* Pressing pushes the key back into the surface. */
 .button:active {
-  transform: scale(0.97);
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.22);
+  transform: scale(0.98);
+  transition-duration: 90ms;
 }
 
-/* A ghost button has no fill, so its border is the only thing marking the
-   control's bounds — it has to clear WCAG 1.4.11's 3:1. Neither --line-strong
-   (1.8:1 light) nor the semi-transparent --accent-line (1.7:1) is enough;
-   the solid accent gives 6.3:1 light / 9.4:1 dark. */
 .button--ghost {
   background: transparent;
   color: var(--accent);
   border-color: var(--accent);
-  box-shadow: none;
 }
 
 .button--ghost:hover {
   background: var(--accent-soft);
-  border-color: var(--accent);
   color: var(--accent-strong);
-  box-shadow: none;
-}
-
-.button--ghost:active {
-  transform: scale(0.97);
-  box-shadow: none;
 }
 
 /* Opt-in trailing arrow, as real markup rather than a ::after forced onto
@@ -420,33 +259,15 @@ a.chip:hover {
   margin-top: 1.15em;
 }
 
-/* Section headings are ruled off like ledger entries: a short accent bar
-   pulls each heading out of the column without numbering anything
-   (articles often number their own sections by hand). */
-.prose h2,
-.prose h3 {
-  font-family: var(--font-display);
-  margin-top: 2em;
+.prose h2, .prose h3 {
+  margin-top: 1.85em;
+  line-height: 1.22;
 }
 
-.prose h2 {
-  font-size: 1.45rem;
-  letter-spacing: -0.01em;
-  display: flex;
-  align-items: baseline;
-  gap: 0.55em;
-}
-
-.prose h2::before {
-  content: '';
-  flex: 0 0 1.6rem;
-  height: 0.16em;
-  background: var(--accent);
-  transform: translateY(-0.15em);
-}
+.prose h2 { font-size: clamp(1.65rem, 3.3vw, 2rem); }
 
 .prose h3 {
-  font-size: 1.18rem;
+  font-size: 1.4rem;
 }
 
 /* Link flavoring must never repaint buttons (e.g. the "Join here" CTA
@@ -564,140 +385,24 @@ a.chip:hover {
   text-indent: -1.8em;
 }
 
-/* --- cards ------------------------------------------------------------------------ */
-
+/* Each story has one hit area. Feature stories span the full issue. */
 .card-grid {
   display: grid;
-  gap: 1.75rem;
+  gap: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 2.4vw, 2rem);
   grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  padding: 1.5rem;
-  background: var(--bg-raised);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  box-shadow: var(--edge-highlight), var(--shadow-rest);
-  transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out),
-    transform var(--dur) var(--ease-out);
-}
-
-/* `display: flex` above would defeat the hidden attribute, so restate it
-   (used by the client-side date filter on the articles page). */
-.card[hidden] {
-  display: none;
-}
-
-/* hover: the registration corners snap into focus, card rises */
-.card::before,
-.card::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
-}
-
-.card::before {
-  top: -4px;
-  left: -4px;
-  border-top: 2px solid var(--accent);
-  border-left: 2px solid var(--accent);
-  transform: translate(6px, 6px);
-}
-
-.card::after {
-  bottom: -4px;
-  right: -4px;
-  border-bottom: 2px solid var(--accent);
-  border-right: 2px solid var(--accent);
-  transform: translate(-6px, -6px);
-}
-
-.card:focus-within {
-  border-color: var(--accent-line);
-  box-shadow: var(--edge-highlight), var(--shadow-lift);
-}
-
-.card:focus-within::before,
-.card:focus-within::after {
-  opacity: 1;
-  transform: translate(0, 0);
-}
-
-/* Lift and registration corners on hover are pointer-only: on touch
-   screens a tap would leave the card stuck in its raised state. */
-@media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    border-color: var(--accent-line);
-    box-shadow: var(--edge-highlight), var(--shadow-lift);
-    transform: translateY(-3px);
-  }
-
-  .card:hover::before,
-  .card:hover::after {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
-
-  .card:hover .card-cover :is(img, svg) {
-    transform: scale(1.03);
+@media (min-width: 68rem) {
+  .card-grid:has(> .card--feature:first-child:nth-last-child(5)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-.card :is(h2, h3) {
-  font-size: 1.26rem;
-  line-height: 1.2;
-  letter-spacing: -0.012em;
-}
-
-/* whole card is clickable via a pseudo-element over the title link */
-.card :is(h2, h3) a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.card :is(h2, h3) a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.card :is(h2, h3) a:hover {
-  color: var(--accent-strong);
-}
-
-.card p:not(.databar, .meta) {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
-
-.card .meta {
-  margin-top: auto;
-}
-
-.card-cover {
-  margin: 0 0 0.35rem;
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-}
-
-.card-cover :is(img, svg) {
-  width: 100%;
-  height: 10.5rem;
-  object-fit: cover;
-  transition: transform 600ms var(--ease-out);
+@media (min-width: 44rem) and (max-width: 67.99rem) {
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* --- machine-translation notice ----------------------------------------------- */
@@ -725,21 +430,6 @@ a.chip:hover {
   white-space: nowrap;
 }
 
-/* --- reveal on scroll ------------------------------------------------------- */
-/* Gated behind html.js so the site is fully visible without JavaScript. */
-
-html.js .reveal {
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-html.js .reveal.is-in {
-  opacity: 1;
-  transform: none;
-}
-
 /* --- utility ------------------------------------------------------------------------ */
 
 .visually-hidden {
@@ -764,7 +454,6 @@ html.js .reveal.is-in {
   border-radius: 0 0 6px 6px;
   font-weight: 650;
   text-decoration: none;
-  transition: top 120ms ease;
 }
 
 .skip-link:focus {
@@ -772,7 +461,23 @@ html.js .reveal.is-in {
   color: var(--accent-contrast);
 }
 
-/* --- motion ---------------------------------------------------------------------------- */
+/* Opt into same-origin page transitions only where the browser supports
+   them. Base pairs a clicked cover with its full-size article illustration. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  [data-story-art] { view-transition-name: story-art; }
+  ::view-transition-group(story-art) {
+    animation-duration: 270ms;
+    animation-timing-function: var(--ease-out);
+  }
+  ::view-transition-image-pair(story-art) {
+    overflow: clip;
+    border-radius: 0.65rem;
+  }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: 150ms;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -785,5 +490,7 @@ html.js .reveal.is-in {
     animation-duration: 0.001s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001s !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
   }
 }

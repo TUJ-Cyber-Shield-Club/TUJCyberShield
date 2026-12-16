@@ -1,18 +1,6 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// The 3D crest on the home page hero.
-//
-// The club shield as a real object: an extruded, bevelled teal body with the
-// logo artwork printed on both faces, lit by a white key light and an
-// accent-coloured rim light. It turns slowly and continuously about its
-// vertical axis, starting from exactly the static image's pose so the
-// hand-off from the image is invisible.
-//
-// Loaded lazily by CrestHero.astro, and only when WebGL2 is available, motion
-// is allowed, data saver is off and the hero is on screen. The static <img>
-// beneath the canvas is always rendered first and stays as the fallback; the
-// canvas fades in over it only after its first frame, sized so the shield
-// lands exactly where the image was.
-// ─────────────────────────────────────────────────────────────────────────────
+// The About page shield tilts toward the pointer, then comes to rest.
+// Render on demand only. The static crest stays visible until the texture
+// is ready and remains the fallback without WebGL or with reduced motion.
 
 import {
   AmbientLight,
@@ -64,8 +52,6 @@ const DEPTH = 0.24;
 const BEVEL = 0.035;
 /** Pull the body in a hair so its edge never peeks past the printed rim. */
 const INSET = 0.985;
-/** Seconds per full turn. */
-const TURN_SECONDS = 12;
 
 const toWorldX = (half: number) => (half / ART) * SIZE * INSET;
 const toWorldY = (row: number) => (0.5 - row / ART) * SIZE * INSET;
@@ -78,16 +64,6 @@ function shieldShape(): Shape {
   for (const [row, half] of [...PROFILE].reverse()) shape.lineTo(-toWorldX(half), toWorldY(row));
   shape.closePath();
   return shape;
-}
-
-/** Reads a colour custom property off an element, e.g. --accent. */
-function cssColor(el: Element, name: string, fallback: string): Color {
-  const value = getComputedStyle(el).getPropertyValue(name).trim();
-  try {
-    return new Color(value || fallback);
-  } catch {
-    return new Color(fallback);
-  }
 }
 
 /**
@@ -125,7 +101,11 @@ export function mountCrest(frame: HTMLElement, canvas: HTMLCanvasElement, fallba
   });
   shield.add(new Mesh(bodyGeometry, bodyMaterial));
 
-  const texture = new TextureLoader().load(textureUrl, () => requestRender());
+  let ready = false;
+  const texture = new TextureLoader().load(textureUrl, () => {
+    ready = true;
+    requestRender();
+  });
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   // The artwork is also its own emissive map, so the logo keeps its true
@@ -164,7 +144,7 @@ export function mountCrest(frame: HTMLElement, canvas: HTMLCanvasElement, fallba
   const backKey = new DirectionalLight(0xffffff, 0.9);
   backKey.position.set(-2.5, 3, -5);
   scene.add(backKey);
-  const rim = new DirectionalLight(cssColor(frame, '--accent', '#4cc8c4'), 3);
+  const rim = new DirectionalLight(new Color(getComputedStyle(frame).color), 3);
   rim.position.set(-3.5, 1.5, 1.5);
   scene.add(rim);
 
@@ -192,7 +172,7 @@ export function mountCrest(frame: HTMLElement, canvas: HTMLCanvasElement, fallba
 
   // ── theme: the rim light follows the accent colour ───────────────────────
   const syncTheme = () => {
-    rim.color.copy(cssColor(frame, '--accent', '#4cc8c4'));
+    rim.color.copy(new Color(getComputedStyle(frame).color));
     requestRender();
   };
   const themeObserver = new MutationObserver(syncTheme);
@@ -200,62 +180,76 @@ export function mountCrest(frame: HTMLElement, canvas: HTMLCanvasElement, fallba
   const schemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
   schemeQuery.addEventListener('change', syncTheme);
 
-  // ── the loop: a steady turn, only while the hero is visible ──────────────
   let raf = 0;
   let last = 0;
-  let angle = 0;
-  let visible = true;
-  let firstFrame = true;
+  let yaw = 0;
+  let pitch = 0;
+  let visible = false;
+  let disposed = false;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function requestRender() {
-    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frameLoop);
+    if (!raf && visible && ready && !disposed && !document.hidden && !motion.matches) {
+      raf = requestAnimationFrame(frameLoop);
+    }
   }
 
   function frameLoop(now: number) {
     raf = 0;
-    // Clamp the step so returning from a paused tab doesn't jump the turn.
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
+    const dt = last ? Math.min(50, now - last) : 16;
     last = now;
-    angle = (angle + (dt / TURN_SECONDS) * Math.PI * 2) % (Math.PI * 2);
-    shield.rotation.y = angle;
-
-    renderer.render(scene, camera);
-
-    if (firstFrame) {
-      firstFrame = false;
-      frame.classList.add('is-live');
+    const ease = 1 - Math.exp(-dt / 85);
+    shield.rotation.x += (pitch - shield.rotation.x) * ease;
+    shield.rotation.y += (yaw - shield.rotation.y) * ease;
+    const moving = Math.abs(pitch - shield.rotation.x) + Math.abs(yaw - shield.rotation.y) > 0.001;
+    if (!moving) {
+      shield.rotation.set(pitch, yaw, 0);
+      last = 0;
     }
+    renderer.render(scene, camera);
+    frame.classList.add('is-live');
+    if (moving) requestRender();
+  }
+
+  function follow(event: PointerEvent) {
+    if (event.pointerType === 'touch' || motion.matches) return;
+    const rect = frame.getBoundingClientRect();
+    yaw = ((event.clientX - rect.left) / rect.width - 0.5) * 1.15;
+    pitch = ((event.clientY - rect.top) / rect.height - 0.5) * 0.7;
     requestRender();
   }
 
-  // Pause entirely when the hero scrolls away or the tab is hidden.
+  function reset() {
+    yaw = pitch = last = 0;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    if (motion.matches) frame.classList.remove('is-live');
+    requestRender();
+  }
+
   const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) requestRender();
-    else if (raf) {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      last = 0;
-    }
+    reset();
   });
   visibility.observe(frame);
-  const onVisibility = () => {
-    last = 0;
-    if (!document.hidden) requestRender();
-  };
-  document.addEventListener('visibilitychange', onVisibility);
-
+  frame.addEventListener('pointermove', follow);
+  frame.addEventListener('pointerleave', reset);
+  motion.addEventListener('change', reset);
+  document.addEventListener('visibilitychange', reset);
   resize();
-  requestRender();
 
   return function dispose() {
+    disposed = true;
     cancelAnimationFrame(raf);
     raf = 0;
     resizeObserver.disconnect();
     themeObserver.disconnect();
     visibility.disconnect();
     schemeQuery.removeEventListener('change', syncTheme);
-    document.removeEventListener('visibilitychange', onVisibility);
+    frame.removeEventListener('pointermove', follow);
+    frame.removeEventListener('pointerleave', reset);
+    motion.removeEventListener('change', reset);
+    document.removeEventListener('visibilitychange', reset);
     bodyGeometry.dispose();
     bodyMaterial.dispose();
     faceGeometry.dispose();

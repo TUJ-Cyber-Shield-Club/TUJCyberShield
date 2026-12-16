@@ -2,7 +2,7 @@
 import { localeStaticPaths, useTranslations } from '../../i18n/utils';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import logo from '../../assets/logo.png';
+import CrestHero from '../../components/CrestHero.astro';
 import developer from '../../assets/team/carl-masters.jpg';
 import { withBase } from '../../utils/articles';
 import { localePath } from '../../i18n/utils';
@@ -23,19 +23,14 @@ export const getStaticPaths = localeStaticPaths;
 >
   <div class="about">
     <header class="masthead">
-      <h1>{t('about.h1.a')} <em>{t('about.h1.b')}</em></h1>
-    </header>
-
-    <div class="logo-plate">
-      <div class="crest corner-frame">
-        <Image
-          src={logo}
-          alt={t('about.crestAlt')}
-          width="360"
-          loading="eager"
-        />
+      <div>
+        <p class="kick">{t('about.kick')}</p>
+        <h1>{t('about.h1.a')} {t('about.h1.b')}</h1>
       </div>
-    </div>
+      <div role="img" aria-label={t('brand.logoAlt')}>
+        <CrestHero />
+      </div>
+    </header>
 
     <div class="prose">
       <p>{t('about.p1')}</p>
@@ -69,7 +64,7 @@ export const getStaticPaths = localeStaticPaths;
       </p>
     </div>
 
-    <section class="developer reveal" aria-labelledby="developer-heading">
+    <section class="developer" aria-labelledby="developer-heading">
       <h2 id="developer-heading">{t('about.devH2')}</h2>
       <div class="developer-card">
         <div class="avatar-frame">
@@ -84,8 +79,6 @@ export const getStaticPaths = localeStaticPaths;
           />
         </div>
         <div class="prose dev-bio">
-          <!-- EDIT ME, Carl: personalize this bio and swap in a real photo at
-               src/assets/team/carl-masters.jpg -->
           <p>
             {t('about.devP1a')}
             <strong
@@ -105,50 +98,28 @@ export const getStaticPaths = localeStaticPaths;
 
 <style>
   .about {
-    max-width: 46rem;
+    max-width: 62rem;
     margin-inline: auto;
   }
 
   .masthead {
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2rem;
   }
 
   .masthead h1 {
-    font-size: clamp(2rem, 5.4vw, 3.1rem);
+    max-width: 13em;
+    margin-top: 1rem;
+    font-size: clamp(2.45rem, 5vw, 4.25rem);
   }
 
-  .masthead h1 em {
-    font-family: var(--font-body);
-    font-style: italic;
-    font-weight: 400;
-    color: var(--accent);
-  }
-
-  /* Japanese has no italic; the browser would slant the mincho artificially. */
-  .masthead h1 em:lang(ja) {
-    font-style: normal;
-  }
-
-  /* The full crest mounted in a dark specimen frame, captioned like an exhibit. */
-  .logo-plate {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.1rem;
-    margin-block: 2.5rem;
-  }
-
-  .logo-plate .databar {
-    justify-content: center;
-  }
-
-  .logo-plate .crest {
-    padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.5rem, 6vw, 4rem);
-    background:
-      radial-gradient(ellipse 60% 80% at 50% 45%, rgb(76 200 196 / 0.1), transparent),
-      var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 6px;
+  @media (max-width: 42rem) {
+    .masthead { flex-direction: column-reverse; text-align: center; gap: 0.5rem; }
   }
 
   .prose {

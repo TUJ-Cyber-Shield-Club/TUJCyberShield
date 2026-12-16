@@ -7,6 +7,8 @@ authors: ["James Tablang"]
 tags: ["networking"]
 issue: "2026-10"
 order: 2
+coverImage: "../../../assets/illustrations/ports.webp"
+coverAlt: "ネットワークスイッチに接続されたオレンジ色のLANケーブル。"
 draft: false
 ---
 

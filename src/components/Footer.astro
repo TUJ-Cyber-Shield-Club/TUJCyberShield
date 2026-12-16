@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import shield from '../assets/logo-shield.png';
 import { withBase } from '../utils/articles';
 import { DEFAULT_LOCALE, type LocaleCode } from '../i18n/config';
 import { localePath, useTranslations } from '../i18n/utils';
@@ -20,7 +22,10 @@ const joinForm =
   <div class="wrap">
     <div class="cols">
       <div class="brand-col">
-        <p class="kick" aria-hidden="true">Cyber Shield</p>
+        <a class="brand" href={L('/')}>
+          <Image src={shield} alt="" width="80" height="80" loading="lazy" />
+          Cyber Shield
+        </a>
         <p class="blurb">{t('footer.blurb')}</p>
       </div>
       <nav aria-label={t('footer.aria')}>
@@ -45,8 +50,6 @@ const joinForm =
       </div>
     </div>
 
-    <p class="marquee" aria-hidden="true">CYBER&nbsp;SHIELD</p>
-
     <p class="fine databar">
       <span>{t('footer.copyright', { year })}</span>
       <span>{t('footer.byStudents')}</span>
@@ -57,42 +60,41 @@ const joinForm =
 <style>
   footer {
     border-top: 1px solid var(--line);
-    background:
-      linear-gradient(180deg, transparent, var(--accent-soft) 180%),
-      var(--bg-raised);
-    padding-block: 3rem 1.75rem;
-    margin-top: 4.5rem;
-    overflow: hidden;
+    background: light-dark(#f1f0e8, #071820);
+    padding-block: clamp(2.5rem, 4vw, 3.75rem) 1.65rem;
+    margin-top: 2rem;
   }
 
-  /* Size the hollow wordmark from this box so it always fits the padded width. */
-  .wrap {
-    container-type: inline-size;
-    container-name: footer;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font: 700 1.6rem/1 var(--font-title);
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.055em;
   }
+
+  .brand img { width: 2.2rem; }
 
   .cols {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(8.5rem, auto));
+    grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(9rem, 1fr));
     gap: 2rem 4rem;
   }
 
   .blurb {
-    max-width: 30rem;
+    max-width: 23rem;
     margin-top: 1rem;
     color: var(--text-muted);
-    font-family: var(--font-body);
-    font-size: 1.02rem;
+    font-size: 0.95rem;
     line-height: 1.65;
   }
 
   .nav-label {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--accent);
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 680;
     margin-bottom: 0.95rem;
   }
 
@@ -107,8 +109,8 @@ const joinForm =
 
   nav a,
   .contact-col a {
-    color: var(--text);
-    font-weight: 600;
+    color: var(--text-muted);
+    font-weight: 500;
     font-size: 0.93rem;
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -121,49 +123,20 @@ const joinForm =
     text-underline-offset: 0.22em;
   }
 
-  /* Hollow colophon wordmark — always centered, always fully on-screen.
-     "CYBER SHIELD" is ~7.8em wide in Libre Franklin 850; divide cqw by 9.5
-     so glyph strokes never kiss the padded edge on phones. */
-  .marquee {
-    margin-top: 2.75rem;
-    margin-bottom: 1.5rem;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding-inline: 0.1em;
-    font-weight: 850;
-    font-size: clamp(1.5rem, calc(100cqw / 9.5), 9.5rem);
-    line-height: 1;
-    letter-spacing: 0.01em;
-    text-align: center;
-    white-space: nowrap;
-    color: transparent;
-    -webkit-text-stroke: 1.25px var(--line-strong);
-    paint-order: stroke fill;
-    opacity: 0.5;
-    user-select: none;
-  }
-
   .fine {
+    margin-top: 2.35rem;
     padding-top: 1.4rem;
     border-top: 1px solid var(--line);
-    justify-content: center;
-    text-align: center;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
+    font-size: 0.82rem;
   }
 
-  @media (max-width: 48rem) {
-    .cols {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
+  .fine > * + *::before { content: none; }
 
-    .fine {
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .fine > * + *::before {
-      content: none;
-    }
+  @media (max-width: 52rem) {
+    .cols { grid-template-columns: 1fr 1.4fr; gap: 2rem 1rem; }
+    .brand-col { grid-column: 1 / -1; }
+    .fine { flex-direction: column; align-items: flex-start; }
   }
 </style>

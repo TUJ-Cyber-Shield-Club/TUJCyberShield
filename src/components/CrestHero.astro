@@ -1,14 +1,14 @@
 ---
-// The home page crest. Always renders the static shield image; on capable
+// The About page crest. Always renders the static shield image; on capable
 // devices a WebGL scene (src/scripts/crest-scene.ts) is loaded on demand and
-// fades in over it as a lit 3D shield turning slowly on its vertical axis. Every failure mode —
+// adds a lit 3D shield that responds to pointer movement. Every failure mode —
 // no JS, no WebGL2, reduced motion, data saver, a script error — leaves the
 // static image exactly as it was.
 import { Image } from 'astro:assets';
 import shield from '../assets/logo-shield.png';
 ---
 
-<div class="crest-frame corner-frame" data-crest data-texture={shield.src}>
+<div class="crest-frame" data-crest data-texture={shield.src}>
   <Image class="crest-static" src={shield} alt="" width="400" height="400" loading="eager" />
   <canvas class="crest-canvas" aria-hidden="true"></canvas>
 </div>
@@ -19,7 +19,7 @@ import shield from '../assets/logo-shield.png';
   const still = frame?.querySelector<HTMLElement>('.crest-static');
 
   const capable = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference) and (any-hover: hover)').matches) return false;
     // Network Information API: Chromium only, so absence means "fine".
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return false;
@@ -50,11 +50,10 @@ import shield from '../assets/logo-shield.png';
     });
     start.observe(frame);
 
-    // Free the GPU context when leaving the page (also covers bfcache).
+    // A restored page needs a fresh renderer.
     window.addEventListener('pagehide', () => dispose?.());
     window.addEventListener('pageshow', (event) => {
       if (event.persisted && dispose) {
-        dispose();
         import('../scripts/crest-scene').then(({ mountCrest }) => {
           dispose = mountCrest(frame, canvas, still, frame.dataset.texture ?? '');
         });
@@ -64,27 +63,27 @@ import shield from '../assets/logo-shield.png';
 </script>
 
 <style>
-  /* the crest, mounted like a framed exhibit */
   .crest-frame {
     position: relative;
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    background:
-      radial-gradient(closest-side, var(--accent-soft), transparent),
-      var(--bg-raised);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    box-shadow: var(--edge-highlight), var(--shadow);
+    width: clamp(13rem, 23vw, 17rem);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    user-select: none;
   }
 
   .crest-static {
-    width: clamp(9rem, 20vw, 14rem);
+    width: 78%;
     height: auto;
-    filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.18));
-    transition: opacity 500ms var(--ease-out);
+    pointer-events: none;
   }
 
-  /* Laid over the whole frame so the shield can tilt without clipping;
-     invisible until the scene has drawn its first frame. */
+  .crest-static, .crest-canvas {
+    filter: drop-shadow(0 14px 12px rgb(0 24 30 / 0.16));
+    transition: opacity 180ms var(--ease-out);
+  }
+
   .crest-canvas {
     position: absolute;
     inset: 0;
@@ -92,26 +91,12 @@ import shield from '../assets/logo-shield.png';
     height: 100%;
     pointer-events: none;
     opacity: 0;
-    /* the same lift the static image has */
-    filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.18));
-    transition: opacity 500ms var(--ease-out);
   }
 
-  .crest-frame:global(.is-live) .crest-canvas {
-    opacity: 1;
-  }
+  .crest-frame:global(.is-live) .crest-canvas { opacity: 1; }
+  .crest-frame:global(.is-live) .crest-static { opacity: 0; }
 
-  .crest-frame:global(.is-live) .crest-static {
-    opacity: 0;
-  }
-
-  @media (max-width: 56rem) {
-    .crest-frame {
-      padding: 1.25rem;
-    }
-
-    .crest-static {
-      width: 8rem;
-    }
+  @media (max-width: 42rem) {
+    .crest-frame { width: 9rem; }
   }
 </style>

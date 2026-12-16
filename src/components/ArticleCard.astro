@@ -1,9 +1,10 @@
 ---
 import { Image } from 'astro:assets';
+import { memberForAuthor } from '../data/team';
 import ArticleCover from './ArticleCover.astro';
 import { articleSlug, readingTime, withBase, type Article } from '../utils/articles';
 import { DEFAULT_LOCALE, type LocaleCode } from '../i18n/config';
-import { formatDateIn, localePath, useTranslations } from '../i18n/utils';
+import { formatDateIn, localePath, tagLabel, useTranslations } from '../i18n/utils';
 
 interface Props {
   article: Article;
@@ -12,6 +13,7 @@ interface Props {
   /** Wide editorial treatment for the lead story of a section. */
   feature?: boolean;
   eager?: boolean;
+  searchable?: boolean;
   lang?: LocaleCode;
 }
 
@@ -20,157 +22,182 @@ const {
   headingLevel: Heading = 'h3',
   feature = false,
   eager = false,
+  searchable = false,
   lang = DEFAULT_LOCALE,
 } = Astro.props;
 const t = useTranslations(lang);
 const { title, description, pubDate, authors, issue, coverImage, coverAlt, draft } = article.data;
 const url = withBase(localePath(lang, `/articles/${articleSlug(article)}/`));
 const minutes = readingTime(article.body);
+const author = authors.length === 1 ? memberForAuthor(authors[0]) : undefined;
+const topic = article.data.tags[0];
 ---
 
-<li class:list={['card', feature && 'card--feature card--split']} data-issue={issue}>
-  {/* An author's own cover wins; otherwise one is drawn from the article. */}
-  {
-    coverImage ? (
-      <div class="card-cover">
-        <Image
-          src={coverImage}
-          alt={coverAlt ?? ''}
-          width={feature ? 1200 : 640}
-          height={feature ? 630 : 336}
-          loading={eager ? 'eager' : 'lazy'}
-        />
-      </div>
+<li
+  class:list={['card', feature && 'card--feature']}
+  data-issue={issue}
+  data-tags={searchable ? article.data.tags.join(' ') : undefined}
+  data-keywords={searchable ? article.data.tags.map(tag => tagLabel(lang, tag)).join(' ') : undefined}
+>
+  <div class="art" data-cover-for={url}>
+    {coverImage ? (
+      <Image
+        src={coverImage}
+        alt={coverAlt ?? ''}
+        widths={feature ? [480, 800, 1200] : [360, 640, 900]}
+        sizes={feature ? '(max-width: 760px) 90vw, (max-width: 1320px) 49vw, 640px' : '(max-width: 700px) 90vw, (max-width: 1088px) 45vw, 380px'}
+        loading={eager ? 'eager' : 'lazy'}
+      />
     ) : (
       <ArticleCover article={article} lang={lang} class="card-cover" />
-    )
-  }
+    )}
+  </div>
+
   <div class="card-body">
-    {feature && <p class="kick card-kick">{t('card.coverStory')}</p>}
-    <p class="databar card-file">
-      <span>{t('card.vol', { issue })}</span>
-      <span>
-        <time datetime={pubDate.toISOString().slice(0, 10)}>{formatDateIn(lang, pubDate)}</time>
-      </span>
-      <span>{t('card.minRead', { count: minutes })}</span>
+    <p class="card-file">
+      {feature && (
+        <span class="category">
+          <svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true" fill="currentColor">
+            <path d="M2 2a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15l-6-4-6 4Z" />
+          </svg>
+          {t('card.coverStory')}
+        </span>
+      )}
+      {!feature && topic && <span class="category">{tagLabel(lang, topic)}</span>}
+      <span class="minutes">{t('card.minRead', { count: minutes })}</span>
       {draft && <span class="card-draft">{t('card.draft')}</span>}
     </p>
-    <Heading>
-      <a href={url}>{title}</a>
-    </Heading>
-    <p>{description}</p>
-    <p class="meta card-byline">
-      <b>{authors.join(', ')}</b>
-      <span class="card-cta" aria-hidden="true">{t('card.read')} →</span>
+    <Heading><a href={url}>{title}</a></Heading>
+    <p class="summary">{description}</p>
+    {searchable && <div class="section-matches" data-matches hidden />}
+    <p class="byline">
+      {feature && author && <Image src={author.avatar} alt="" width="72" height="72" fit="cover" loading="lazy" />}
+      <span>{authors.join(', ')}</span>
+      <time datetime={pubDate.toISOString().slice(0, 10)}>{formatDateIn(lang, pubDate)}</time>
     </p>
   </div>
 </li>
 
 <style>
-  .card--feature {
-    grid-column: 1 / -1;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    background:
-      linear-gradient(135deg, var(--accent-soft), transparent 45%),
-      var(--bg-raised);
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    min-width: 0;
   }
 
-  /* the lead story: text left, cover right (every article has a cover now,
-     generated when the author didn't supply one) */
-  .card--split {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: clamp(1.25rem, 3vw, 2.25rem);
+  .card[hidden] { display: none; }
+
+  .art {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 0.65rem;
+    background: var(--bg-inset);
   }
 
-  .card--split > :global(.card-cover) {
-    order: 2;
-    margin: 0;
-    align-self: center;
+  .art :is(img, :global(.card-cover)) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 260ms var(--ease-out);
   }
 
-  .card--split > :global(.card-cover) :is(img, svg) {
-    height: auto;
-    aspect-ratio: 1200 / 630;
-  }
-
-  /* Space the card's lines (file bar, title, summary, byline) evenly instead
-     of letting them stack flush. The lead story overrides this below. */
   .card-body {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    align-items: flex-start;
+    flex: 1;
+    gap: 0.7rem;
   }
 
-  .card-byline {
-    margin-top: 0.25rem;
-  }
-
-  .card--split .card-body {
-    order: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-    align-self: center;
-  }
-
-  .card-file {
-    font-size: 0.66rem;
-  }
-
-  .card-file > span {
-    white-space: nowrap;
-  }
-
-  .card-draft {
-    /* --warn is tuned as a surface; as text on a dark card it only reaches
-       3.2:1, so use the text-tuned variant. */
-    color: var(--warn-text);
-    font-weight: 600;
-  }
-
-  .card--feature :is(h2, h3) {
-    font-size: clamp(1.6rem, 3.2vw, 2.3rem);
-    line-height: 1.08;
-  }
-
-  .card--feature p:not(.databar, .kick) {
-    font-size: 1.02rem;
-  }
-
-  .card-byline {
+  .card-file, .category, .byline {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
   }
 
-  .card-cta {
-    margin-left: auto;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  .card-file, .byline {
+    color: var(--text-muted);
+    font-size: 0.81rem;
+    line-height: 1.5;
+  }
+
+  .category {
+    gap: 0.5rem;
     color: var(--accent);
-    opacity: 0;
-    transform: translateX(-6px);
-    transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+    font-size: 0.735rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    font-weight: 690;
+  }
+  .category svg { color: var(--signal); width: 0.83rem; }
+  .category + .minutes::before, time::before { content: '·'; margin-right: 0.65rem; }
+  .card-draft { color: var(--warn-text); font-weight: 650; }
+
+  h2, h3 {
+    font-size: clamp(1.45rem, 1.85vw, 1.75rem);
+    line-height: 1.14;
+    text-wrap: pretty;
+    letter-spacing: -0.035em;
   }
 
-  .card:hover .card-cta,
-  .card:focus-within .card-cta {
-    opacity: 1;
-    transform: none;
+  a { color: inherit; text-decoration: none; }
+  a::after { content: ''; position: absolute; inset: 0; }
+  a:hover { color: var(--accent); }
+  a:focus-visible { outline: 0; }
+  a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 0.65rem; }
+
+  .summary {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    text-wrap: pretty;
   }
 
-  @media (max-width: 48rem) {
-    .card--split {
-      grid-template-columns: 1fr;
-    }
+  .section-matches:not([hidden]) {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    max-height: 9rem;
+    padding: 0.3rem;
+    overflow-y: auto;
+    font-size: 0.9rem;
+    z-index: 1;
+  }
 
-    .card--split > :global(.card-cover) {
-      order: -1;
-    }
+  .section-matches :global(a) { color: var(--accent); }
+
+  .byline { padding-top: 0.45rem; margin-top: auto; gap: 0.2rem 0.45rem; }
+  .byline span { color: var(--text); font-weight: 580; }
+  .byline img { width: 2.15rem; height: 2.15rem; object-fit: cover; border-radius: 50%; }
+  .byline time::before { margin-right: 0.45rem; }
+
+  .card--feature {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 3.65rem);
+  }
+
+  .card--feature .card-body { gap: 1rem; }
+  .card--feature :is(h2, h3) {
+    font-size: clamp(2rem, 3.15vw, 2.85rem);
+    line-height: 1.08;
+    letter-spacing: -0.042em;
+  }
+  .card--feature .summary { font-size: clamp(1rem, 1.3vw, 1.1rem); }
+  .card--feature .byline { font-size: 0.9rem; gap: 0.7rem; }
+  .card--feature .byline time::before { margin-right: 0.7rem; }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .card:hover .art :is(img, :global(.card-cover)) { transform: scale(1.025); }
+  }
+
+  @media (max-width: 760px) {
+    .card--feature { grid-template-columns: 1fr; gap: 1.25rem; }
+    .card--feature .card-body { gap: 0.75rem; }
+    .card--feature .byline { font-size: 0.8rem; gap: 0.4rem; }
   }
 </style>

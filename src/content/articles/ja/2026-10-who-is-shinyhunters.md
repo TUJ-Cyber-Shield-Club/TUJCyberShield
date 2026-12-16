@@ -7,6 +7,8 @@ authors: ["Cassady Mead"]
 tags: ["social-engineering", "phishing"]
 issue: "2026-10"
 order: 3
+coverImage: "../../../assets/illustrations/shinyhunters.webp"
+coverAlt: "東京の夜景を背にしたヘッドセット姿のオペレーターのシルエット。"
 draft: false
 ---
 

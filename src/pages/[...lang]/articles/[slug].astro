@@ -28,7 +28,8 @@ interface Props {
 
 const { article, newer, older, sameIssue } = Astro.props;
 const { title, description, showDescription, pubDate, authors, tags, issue, coverImage, coverAlt } = article.data;
-const { Content } = await render(article);
+const { Content, headings } = await render(article);
+const sections = headings.filter(({ depth }) => depth === 2);
 const minutes = readingTime(article.body);
 
 // Bylines that match a team member link to their popup on the team page.
@@ -121,20 +122,35 @@ export async function getStaticPaths() {
       }
     </header>
 
-    <div class="cover corner-frame">
+    <div class="cover" data-story-art>
       {
         coverImage && coverAlt ? (
-          <Image src={coverImage} alt={coverAlt} width="1400" loading="eager" />
+          <Image src={coverImage} alt={coverAlt} widths={[480, 800, 1400]} sizes="(max-width: 810px) 90vw, 736px" loading="eager" />
         ) : (
           <ArticleCover article={article} lang={lang} class="cover-art" />
         )
       }
     </div>
 
-    <div class="prose body-text">
-      <Content />
+    <div class="reading-layout">
+      {sections.length > 2 && (
+        <nav class="contents" aria-label={t('article.contents')} data-pagefind-ignore>
+          <details open>
+            <summary>{t('article.contents')}</summary>
+            <ul>
+              {sections.map(({slug, text}) => (
+                <li><a href={`#${slug}`}>{text}</a></li>
+              ))}
+            </ul>
+          </details>
+        </nav>
+      )}
+      <div class="prose body-text">
+        <Content />
+      </div>
     </div>
 
+    <a class="back-top" href="#main" data-pagefind-ignore>{t('article.backTop')} ↑</a>
     <section class="credits" aria-labelledby="credits-heading" data-pagefind-ignore>
       <h2 class="kick kick--lead" id="credits-heading">{t('article.writtenBy')}</h2>
       <ul>
@@ -215,8 +231,19 @@ export async function getStaticPaths() {
 </Base>
 
 <script>
-  // Horizontal reading-progress scan line. Decorative and JS-only, so it
-  // ships hidden and is revealed here; the article reads fine without it.
+  // Keep the section list in the margin on wide viewports. Compact layouts
+  // use the same links in a disclosure above the body, with no JS required.
+  const contents = document.querySelector<HTMLDetailsElement>('.contents details');
+  const wide = matchMedia('(min-width: 78rem)');
+  if (contents) {
+    contents.open = wide.matches;
+    wide.addEventListener('change', () => { contents.open = wide.matches; });
+  }
+
+  const sections = Array.from(document.querySelectorAll<HTMLAnchorElement>('.contents a'), link => ({
+    link, target: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+  }));
+  let current: HTMLAnchorElement | undefined;
   const wrap = document.querySelector<HTMLElement>('.reading-progress');
   const fill = wrap?.querySelector<HTMLElement>('span');
   const article = document.querySelector<HTMLElement>('article');
@@ -230,7 +257,26 @@ export async function getStaticPaths() {
       const top = article.getBoundingClientRect().top + window.scrollY;
       const scrollable = article.offsetHeight - window.innerHeight;
       const ratio = scrollable > 0 ? (window.scrollY - top) / scrollable : 1;
-      fill.style.width = `${Math.min(100, Math.max(0, ratio * 100))}%`;
+      fill.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+      if (wide.matches && sections.length) {
+        const active = sections.findLast(({ target }) =>
+          target && target.getBoundingClientRect().top <= window.innerHeight * 0.28
+        )?.link;
+        if (current !== active) {
+          current?.removeAttribute('aria-current');
+          current = active;
+          current?.setAttribute('aria-current', 'location');
+          // Scroll only the margin list if a long title or short viewport
+          // would leave its highlighted item out of sight.
+          if (current && contents?.open) {
+            const box = contents.getBoundingClientRect();
+            const item = current.getBoundingClientRect();
+            if (item.top < box.top || item.bottom > box.bottom) {
+              contents.scrollTop += item.top - box.top - box.height / 2;
+            }
+          }
+        }
+      }
     };
 
     const onScroll = () => {
@@ -260,9 +306,9 @@ export async function getStaticPaths() {
   .reading-progress > span {
     display: block;
     height: 100%;
-    width: 0;
-    background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    background: var(--signal);
   }
 
   article {
@@ -283,8 +329,8 @@ export async function getStaticPaths() {
 
   .article-head h1 {
     font-size: clamp(2.1rem, 5.4vw, 3.1rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    font-weight: 620;
+    letter-spacing: -0.042em;
     margin-top: 1.35rem;
   }
 
@@ -307,31 +353,92 @@ export async function getStaticPaths() {
 
   .cover {
     margin-top: 2rem;
-    padding: 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--bg-raised);
-  }
-
-  .cover img,
-  .cover :global(.cover-art) {
-    border-radius: 4px;
+    border-radius: 0.75rem;
     overflow: hidden;
   }
 
-  .cover :global(.cover-art svg) {
-    aspect-ratio: 1200 / 630;
+  .cover img { width: 100%; }
+  .cover :global(.cover-art svg) { aspect-ratio: 1200 / 630; }
+
+  .reading-layout { position: relative; margin-top: 2.5rem; }
+  .body-text { max-width: 100%; font-size: clamp(1.13rem, 1.45vw, 1.26rem); }
+  .body-text:lang(ja) { font-size: 1.1rem; line-height: 1.95; }
+  .body-text > :global(:first-child) { margin-top: 0; }
+
+  .contents {
+    margin-bottom: 2rem;
+    border-block: 1px solid var(--line);
+    padding-block: 0.85rem;
   }
 
-  .prose {
+  .contents summary {
+    font-weight: 650;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .contents ul {
+    padding: 0;
+    list-style: none;
+    margin: 0.75rem 0 0;
+  }
+
+  .contents a {
+    display: block;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.94rem;
+    text-decoration: none;
+    border-left: 2px solid var(--line);
+    line-height: 1.45;
+  }
+
+  .contents a:hover { text-decoration: underline; }
+
+  .contents a[aria-current] {
+    border-color: var(--signal);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  @media (min-width: 78rem) {
+    .contents {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: calc(100% + 2rem);
+      width: min(14rem, (100vw - 46rem) / 2 - 4.5rem);
+      padding: 0;
+      border: none;
+    }
+
+    .contents details {
+      position: sticky;
+      top: 7rem;
+      max-height: calc(100dvh - 9rem);
+      overflow: auto;
+      scrollbar-width: thin;
+    }
+
+    .contents a {
+      font-size: 0.81rem;
+      padding-block: 0.38rem;
+      color: var(--text-muted);
+    }
+  }
+
+  .back-top {
+    display: inline-block;
     margin-top: 2.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
   }
 
   /* the broadsheet drop cap — only on the opening paragraph of the body */
-  .body-text.prose > p:first-of-type::first-letter {
+  .body-text.prose:lang(en) > :global(p:first-child)::first-letter {
     float: left;
-    font-family: var(--font-display);
-    font-weight: 800;
+    font-family: var(--font-title);
+    font-weight: 630;
     font-size: 3.4em;
     line-height: 0.82;
     padding: 0.06em 0.12em 0 0;

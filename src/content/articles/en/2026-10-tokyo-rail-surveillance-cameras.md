@@ -8,6 +8,8 @@ tags: ["privacy"]
 issue: "2026-10"
 order: 1
 featured: true
+coverImage: "../../../assets/illustrations/rail.webp"
+coverAlt: "A dome camera above passengers in a Tokyo commuter train."
 draft: false
 ---
 

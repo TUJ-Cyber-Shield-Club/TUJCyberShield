@@ -1,12 +1,13 @@
 ---
 import { localeStaticPaths, useTranslations } from '../../../i18n/utils';
+import { Image } from 'astro:assets';
+import ArticleCover from '../../../components/ArticleCover.astro';
 import Base from '../../../layouts/Base.astro';
 import ComingSoon from '../../../components/ComingSoon.astro';
-import { articleSlug, collectIssues, getPublishedArticles, readingTime, withBase } from '../../../utils/articles';
+import { articleSlug, collectIssues, coverStoryFirst, getPublishedArticles, readingTime, withBase } from '../../../utils/articles';
 import {
   formatDateIn,
   issueLabelIn,
-  issueMonthShortIn,
   localePath,
 } from '../../../i18n/utils';
 
@@ -16,12 +17,6 @@ const t = useTranslations(lang);
 const articles = await getPublishedArticles(lang);
 const issues = collectIssues(articles);
 const hasIssues = issues.length > 0;
-
-// "2026-07" -> { month: "JUL", year: "2026" } for the shelf spines.
-const spine = (issue: string) => {
-  const [year] = issue.split('-');
-  return { month: issueMonthShortIn(lang, issue), year };
-};
 
 export const getStaticPaths = localeStaticPaths;
 ---
@@ -37,27 +32,21 @@ export const getStaticPaths = localeStaticPaths;
       <div class="issues">
         {issues.map((issue, n) => {
           const inIssue = articles.filter((a) => a.data.issue === issue);
-          const s = spine(issue);
+          const [lead] = coverStoryFirst(inIssue);
+          const url = withBase(localePath(lang, `/issues/${issue}/`));
           return (
-            <section class="issue reveal" aria-labelledby={`issue-${issue}`}>
+            <section class="issue" aria-labelledby={`issue-${issue}`}>
               <header class="issue-head">
-                <p class="spine" aria-hidden="true">
-                  <span class="spine-count">{String(issues.length - n).padStart(2, '0')}</span>
-                  <span class="spine-month">{s.month}</span>
-                  <span class="spine-year">{s.year}</span>
-                </p>
-                <h2 id={`issue-${issue}`}>
-                  <a href={withBase(localePath(lang, `/issues/${issue}/`))}>
-                    {issueLabelIn(lang, issue)}
-                  </a>
-                </h2>
-                <p class="databar">
-                  <span>
-                    {inIssue.length}{' '}
-                    {inIssue.length === 1 ? t('issues.articles_one') : t('issues.articles_other')}
-                  </span>
-                  <span>{t('card.vol', { issue })}</span>
-                </p>
+                <a class="issue-cover" href={url}>
+                  {lead.data.coverImage ? (
+                    <Image src={lead.data.coverImage} alt="" width="760" loading={n === 0 ? 'eager' : 'lazy'} />
+                  ) : (
+                    <ArticleCover article={lead} lang={lang} />
+                  )}
+                  <span class="volume">{t('cover.issue', { number: issues.length - n })}</span>
+                  <h2 id={`issue-${issue}`}>{issueLabelIn(lang, issue)} <span class="button-arrow" aria-hidden="true">→</span></h2>
+                </a>
+                <p class="meta">{inIssue.length} {inIssue.length === 1 ? t('issues.articles_one') : t('issues.articles_other')}</p>
               </header>
               <ul>
                 {inIssue.map((article) => (
@@ -99,119 +88,61 @@ export const getStaticPaths = localeStaticPaths;
     gap: 3.5rem;
   }
 
-  /* each volume: a big hollow spine label on the left, its table of
-     contents as a ruled ledger on the right */
   .issue {
     display: grid;
-    grid-template-columns: minmax(11rem, 15rem) 1fr;
-    gap: 1.5rem 3.5rem;
-    border-top: 1px solid var(--line);
+    grid-template-columns: minmax(16rem, 0.9fr) 1.6fr;
+    gap: 1.5rem clamp(2rem, 5vw, 5rem);
     padding-top: 2.25rem;
-  }
-
-  .spine {
-    display: flex;
-    align-items: baseline;
-    gap: 0.65rem;
-  }
-
-  .spine-count {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-    border: 1px solid var(--accent-line);
-    padding: 0.1rem 0.4rem;
-    border-radius: 3px;
-  }
-
-  .spine-month {
-    font-size: clamp(2.4rem, 4.8vw, 3.4rem);
-    font-weight: 850;
-    line-height: 0.92;
-    letter-spacing: -0.02em;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--accent);
-  }
-
-  .spine-year {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    color: var(--text-muted);
-  }
-
-  .issue-head h2 {
-    font-size: 1.55rem;
-    margin-top: 0.9rem;
-  }
-
-  .issue-head h2 a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .issue-head h2 a:hover {
-    color: var(--accent-strong);
-  }
-
-  .issue-head .databar {
-    margin-top: 0.7rem;
-  }
-
-  .issue ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .issue li {
-    position: relative;
-    padding: 0.95rem 0 0.95rem 1.35rem;
     border-top: 1px solid var(--line);
-    transition: background var(--dur) var(--ease-out);
   }
 
-  .issue li::before {
-    content: '▸';
-    position: absolute;
-    left: 0.1rem;
-    top: 1rem;
+  .issue-cover {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .issue-cover > :is(img, :global(.gen-cover)) {
+    width: 100%;
+    border-radius: 0.65rem;
+    overflow: hidden;
+  }
+
+  .volume {
+    display: block;
+    margin-top: 1.1rem;
     color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    transition: transform var(--dur) var(--ease-out);
-  }
-
-  .issue li:hover::before {
-    transform: translateX(4px);
-  }
-
-  .issue ul a {
+    font-size: 0.85rem;
     font-weight: 650;
-    font-size: 1.12rem;
-    letter-spacing: -0.01em;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: clamp(1.9rem, 3.1vw, 2.5rem);
+    margin-block: 0.4rem;
+  }
+
+  .button-arrow { font-size: 1.3rem; color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) {
+    .issue-cover:hover .button-arrow { transform: translateX(4px); }
+  }
+
+  .issue ul { list-style: none; padding: 0; }
+  .issue li { position: relative; padding-block: 1.15rem; }
+  .issue li:first-child { padding-top: 0; }
+  .issue li + li { border-top: 1px solid var(--line); }
+  .issue li a {
+    color: var(--text);
+    font: 600 clamp(1.3rem, 1.75vw, 1.55rem)/1.22 var(--font-title);
+    letter-spacing: -0.02em;
     text-decoration: none;
   }
-
-  .issue ul a:hover {
-    color: var(--accent-strong);
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
-  }
-
-  .issue ul .meta {
-    margin-top: 0.3rem;
-  }
+  .issue li a::after { content: ''; position: absolute; inset: 0; }
+  .issue li a:hover { color: var(--accent); }
+  .issue li .meta { margin-top: 0.4rem; }
 
   @media (max-width: 44rem) {
-    .issue {
-      grid-template-columns: 1fr;
-      gap: 1.4rem;
-    }
+    .issue { grid-template-columns: 1fr; }
   }
 </style>
