@@ -1,0 +1,37 @@
+---
+import Policy from '../../layouts/Policy.astro';
+import { localeStaticPaths, useTranslations } from '../../i18n/utils';
+
+export const getStaticPaths = localeStaticPaths;
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const ja = lang === 'ja';
+const contact = 'https://www.instagram.com/tuj_cyber_shield_club/';
+---
+<Policy lang={lang} title={t('footer.terms')} description={ja
+  ? '記事の利用、情報提供、訂正の依頼、サイトへの寄稿について。'
+  : 'How to share our reporting, send a tip, request a correction or contribute to the site.'}>
+  {ja ? (
+    <>
+      <p>当サイトは TUJ Cyber Shield Club が運営する学生メディアです。記事は一般的な情報提供を目的としており、大学の公式見解を示すものではありません。</p>
+      <h2>セキュリティ情報の利用</h2>
+      <p>脅威や対策は変化します。重要な判断の前に、提供元の最新情報を確認してください。検証は自分が所有するシステムか、明示的な許可を得たシステムに限ってください。外部サイトの内容や運営は各提供者が管理しています。</p>
+      <h2>共有と転載</h2>
+      <p>記事へのリンクは自由に共有できます。引用の際は著者名、記事名、元のページへのリンクを明記してください。法律やライセンスで認められている場合を除き、記事、写真、イラストの転載・翻訳・改変には各権利者の許可が必要です。</p>
+      <h2>情報提供と訂正</h2>
+      <p>学生をはじめ、どなたからの情報提供や訂正のご連絡も歓迎します。対象の URL と確認できる公開資料を添えて、<a href={contact}>クラブの Instagram</a> にお知らせください。機密情報は送らないでください。掲載は編集担当者が判断します。</p>
+      <p>サイトの制作・更新、公式記事の寄稿・アップロード・公開ができるのは、現在 TUJ Cyber Shield Club に所属するメンバーのみです。</p>
+    </>
+  ) : (
+    <>
+      <p>Cyber Shield is a student publication of the TUJ Cyber Shield Club. Our articles provide general information and do not speak for the university.</p>
+      <h2>Using security advice</h2>
+      <p>Threats and recommendations change. Check current guidance from the relevant provider before making important decisions. Only test systems you own or have explicit permission to test. External publishers control the content and practices of sites we link to.</p>
+      <h2>Sharing our work</h2>
+      <p>You’re welcome to share links to our stories. When quoting, credit the author, name the article and link to the original. Ask the relevant rights holder before republishing, translating or adapting articles, photographs or illustrations unless the law or a license already permits it.</p>
+      <h2>Tips and corrections</h2>
+      <p>We welcome tips and corrections from students and anyone else. Send the page link and any public evidence to <a href={contact}>the club on Instagram</a>. Leave out confidential information. Our editors decide what to publish.</p>
+      <p>Only current TUJ Cyber Shield Club members may contribute to or maintain the website, or write, upload and publish official articles.</p>
+    </>
+  )}
+</Policy>

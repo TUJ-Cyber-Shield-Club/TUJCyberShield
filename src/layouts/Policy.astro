@@ -1,0 +1,26 @@
+---
+import Base from './Base.astro';
+import type { LocaleCode } from '../i18n/config';
+
+interface Props {
+  lang: LocaleCode;
+  title: string;
+  description: string;
+}
+const { lang, title } = Astro.props;
+---
+<Base {...Astro.props}>
+  <article class="prose">
+    <header>
+      <p class="kick">{lang === 'ja' ? '更新日 2026年12月16日' : 'Updated 16 December 2026'}</p>
+      <h1>{title}</h1>
+    </header>
+    <slot />
+  </article>
+</Base>
+
+<style>
+  article { margin-inline: auto; overflow-wrap: anywhere; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 1.75rem; }
+  h1 { margin-top: 0.85rem; font-size: clamp(2.25rem, 5vw, 4rem); }
+</style>

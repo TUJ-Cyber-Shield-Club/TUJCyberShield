@@ -52,6 +52,10 @@ const joinForm =
 
     <p class="fine databar">
       <span>{t('footer.copyright', { year })}</span>
+      <span class="policies">
+        <a href={L('/privacy/')}>{t('footer.privacy')}</a>
+        <a href={L('/terms/')}>{t('footer.terms')}</a>
+      </span>
       <span>{t('footer.byStudents')}</span>
     </p>
   </div>
@@ -131,6 +135,9 @@ const joinForm =
     gap: 0.4rem 1.5rem;
     font-size: 0.82rem;
   }
+
+  .policies { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+  .policies a { color: inherit; text-underline-offset: 0.22em; }
 
   .fine > * + *::before { content: none; }
 

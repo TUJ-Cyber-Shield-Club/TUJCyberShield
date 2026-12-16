@@ -46,6 +46,8 @@ export const en = {
   'footer.explore': 'Explore',
   'footer.getInvolved': 'Get involved',
   'footer.meetTeam': 'Meet the team',
+  'footer.privacy': 'Privacy notice',
+  'footer.terms': 'Terms of use',
   'footer.aboutClub': 'About the club',
   'footer.copyright': '© {year} TUJ Cyber Shield Club',
   'footer.byStudents': 'Written by students, for students',
@@ -184,6 +186,8 @@ export const en = {
   'about.do3': 'every article is peer-reviewed for accuracy and readability.',
   'about.do4L': 'Learn:',
   'about.do4': 'guest speakers and workshops, open to every skill level.',
+  'about.tipsH': 'Tips and corrections',
+  'about.tips': 'Anyone can send a tip or correction through Instagram. Only current TUJ Cyber Shield Club members may contribute to the website or upload official articles.',
   'about.joinH': 'How to join',
 
   // ── 404 ─────────────────────────────────────────────────────────────────

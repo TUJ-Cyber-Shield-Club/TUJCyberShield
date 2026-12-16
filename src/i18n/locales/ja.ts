@@ -24,6 +24,8 @@ export const ja: Dictionary = {
   'footer.explore': 'サイト内を見る',
   'footer.getInvolved': '参加する',
   'footer.meetTeam': 'メンバー紹介',
+  'footer.privacy': 'プライバシーポリシー',
+  'footer.terms': '利用規約',
   'footer.aboutClub': 'クラブについて',
   'footer.copyright': '© {year} TUJ Cyber Shield Club',
   'footer.byStudents': '学生が、学生のために書いています',
@@ -155,6 +157,8 @@ export const ja: Dictionary = {
   'about.do3': 'すべての記事は、正確さと読みやすさを相互レビューしています。',
   'about.do4L': '学習：',
   'about.do4': 'ゲスト講演やワークショップ。スキルを問わず参加できます。',
+  'about.tipsH': '情報提供と訂正',
+  'about.tips': 'どなたでも Instagram から情報提供や訂正のご連絡をいただけます。サイトの制作・更新や公式記事の投稿は、現在 TUJ Cyber Shield Club に所属するメンバーに限ります。',
   'about.joinH': '参加方法',
 
   'about.joinP1a': 'ぜひご参加ください。応募書類も経験も必要ありません。必要なのは好奇心だけです。最新情報は Instagram（',
