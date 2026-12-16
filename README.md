@@ -1,63 +1,68 @@
-# Cyber Shield Club website
+<div align="center">
+  <img src="src/assets/logo-shield.png" width="92" alt="Cyber Shield Club crest" />
+  <h1>Cyber Shield</h1>
+  <p>Student reporting on digital safety at Temple University, Japan Campus (TUJ).</p>
+  <p><a href="https://tujcybershield.com/">English</a> · <a href="https://tujcybershield.com/ja/">日本語</a> · <a href="https://tujcybershield.com/issues/">Issue archive</a> · <a href="https://tujcybershield.com/team/">Meet the team</a></p>
+</div>
 
-The website of **Cyber Shield**, TUJ's digital-safety club — a monthly student publication that turns security research into plain-language advice anyone can use.
+Cyber Shield Club members investigate scams, privacy issues and security questions that affect students. Each monthly issue pairs reporting with practical steps readers can take, from checking a QR code on a campus poster to spotting a phishing email.
 
-Built with [Astro](https://astro.build) as a fully static site: articles are Markdown files in this repo, search runs entirely in the browser ([Pagefind](https://pagefind.app)), and there is no database, backend, analytics, or third-party service of any kind.
+**Have a tip or correction?** Anyone can [message the club on Instagram](https://www.instagram.com/tuj_cyber_shield_club/). Only current TUJ Cyber Shield Club members may contribute to the website or upload official articles. See [Contributing](CONTRIBUTING.md) for details.
 
-**Want to publish an article without touching code?** Read [PUBLISHING.md](PUBLISHING.md).
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Publishing guide](PUBLISHING.md) · [Release checks](#release-checks) · [Deployment](#deployment) · [Rights and credits](#rights-and-credits)
 
-## Local development
+## Quick start
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+Writers can [publish through GitHub](PUBLISHING.md) without installing anything. For local development, use Git, **Node.js 24** (see [.node-version](.node-version)) and npm. No database, API keys or environment file are required.
 
-```bash
-npm install      # first time only
-npm run dev      # start a dev server at http://localhost:4321
-npm run build    # production build into dist/ + Pagefind search index
-npm run preview  # serve the production build locally
+```sh
+git clone https://github.com/TUJ-Cyber-Shield-Club/TUJCyberShield.git
+cd TUJCyberShield
+git switch dev
+npm ci
+npm run dev
 ```
 
-Notes:
+Open [localhost:4321](http://localhost:4321/) or the address printed by Astro.
 
-- In `npm run dev`, draft articles (`draft: true`) are visible so writers can preview them. Production builds exclude drafts from pages, sitemap, and search.
-- Use the search icon or **Ctrl/⌘ + K** to find articles by title, author, or topic. This works in development. To test full-text search and links to matching sections on the Articles page, run `npm run build` and then `npm run preview`.
-- If an article's frontmatter is invalid (missing title, description over 160 characters, bad date, etc.), the build fails with a message naming the file and field. That's intentional — fix the frontmatter and rebuild.
+| Command | What to expect |
+| --- | --- |
+| `npm run dev` | Live updates, draft articles and quick search by title, author or topic |
+| `npm run build` | Validate article metadata, generate static pages and a sitemap, then index published articles with Pagefind |
+| `npm run preview` | Serve the last build locally, including full-text search. Rebuild after edits |
 
-## How the site is organized
+## How it works
 
-```
-src/content/articles/   ← one Markdown file per article (see PUBLISHING.md)
-src/assets/             ← club logo, illustrated covers, home artwork, and portraits
-src/pages/              ← page templates (home, articles, issues, tags, about, 404)
-src/components/         ← header, footer, cards, search, theme toggle
-src/styles/             ← design tokens and global CSS
-public/                 ← favicons, robots.txt, social-preview image
-.github/workflows/      ← automatic deployment
-```
+[Astro 7](https://astro.build/) turns Markdown and team profiles into static HTML at build time. Monthly issues, topic archives and bylines draw from the same article metadata. Matching filenames pair English and Japanese stories. When a translation is missing, the Japanese edition can show the English story.
 
-The homepage switches between day and night illustrations with the selected theme. The About page loads its interactive crest on devices with a hover pointer and WebGL. It uses a static image when motion is reduced or data saver is enabled.
+Readers can press **Ctrl/⌘ + K** for quick search or search article text on the Articles page. [Pagefind](https://pagefind.app/) searches in the browser. Theme selection changes the homepage artwork and is saved on the device. The About page uses a static crest when interactive 3D would be unsuitable, including when reduced motion is requested.
+
+| Path | What lives here |
+| --- | --- |
+| [src/content/articles](src/content/articles/) | English and Japanese stories and the shared template |
+| [src/content.config.ts](src/content.config.ts) | Required fields, length limits and cover image rules |
+| [src/data/team.ts](src/data/team.ts) | Active and graduated members, portraits and byline credits |
+| [src/i18n](src/i18n/) | Locale routing and translated interface text |
+| [src/pages](src/pages/) and [src/layouts](src/layouts/) | Routes and shared page structure |
+| [src/components](src/components/), [src/styles](src/styles/) and [src/scripts](src/scripts/) | Interface, themes and browser interactions |
+| [src/assets](src/assets/) and [public](public/) | Optimized artwork and files copied directly to the site |
+
+## Release checks
+
+Run `npm run build`, then `npm run preview`. If validation fails, compare the named file and field with the [article template](src/content/articles/_TEMPLATE.md).
+
+- Switch between English and Japanese on the changed page. Check narrow and wide screens in both themes.
+- Navigate by keyboard, open search, and try a phrase from the body of a published article on the Articles page.
+- For a new issue, check story order, covers, source links and author profiles. Confirm drafts are absent from the production preview.
 
 ## Deployment
 
-The site is hosted on **Cloudflare Pages**, connected to this GitHub repo. Every push to `main` triggers an automatic build and deploy; a typical publish is live about one to two minutes after the commit. You can watch builds in the Cloudflare dashboard under **Workers & Pages → tujcybershield → Deployments**.
+Review changes on `dev` before merging into `main`. Cloudflare Pages builds production from `main` using `npm run build` and serves `dist/` at [tujcybershield.com](https://tujcybershield.com/). Check **Workers & Pages → tujcybershield → Deployments** for the deployed commit and build log, then verify the changed URLs on the live site. The [Pages address](https://tujcybershield.pages.dev/) is a fallback.
 
-One-time Cloudflare project setup (an admin does this once):
+## Rights and credits
 
-1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**, and pick this repository.
-2. Set the build configuration:
-   - **Framework preset:** Astro
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-3. **Save and Deploy.**
+Designed and built by Carl Masters for the TUJ Cyber Shield Club. Articles credit their authors, including [graduated members](https://tujcybershield.com/team/). Libre Franklin, Source Serif 4 and JetBrains Mono are self-hosted via Fontsource.
 
-The site is served at:
+This repository has no general open-source license. Ask the relevant rights holder before reusing code, reporting, photographs or artwork unless an applicable license or law permits the use. Third-party dependencies retain their own licenses.
 
-```
-https://tujcybershield.com/
-```
-
-(The Cloudflare `https://tujcybershield.pages.dev/` address still works as a fallback.) The custom domain is configured in the Cloudflare Pages project under **Custom domains**. Because Cloudflare serves from the domain root, there is no `base` path in [astro.config.mjs](astro.config.mjs) (unlike a GitHub Pages project site). Cloudflare Pages is free with generous limits and works with private repos.
-
-## Credits
-
-Designed and built by Carl Masters for the Cyber Shield Club. Type set in Libre Franklin and Source Serif 4 (self-hosted via Fontsource).
+[Privacy notice](src/pages/%5B...lang%5D/privacy.astro) · [Terms of use](src/pages/%5B...lang%5D/terms.astro)
