@@ -165,8 +165,8 @@ export const team: TeamMember[] = [
     graduated: true,
     role: { en: 'Member', ja: 'メンバー' },
     bio: {
-      en: "Hello, I'm a passionate computer science student who is interested in Machine Learning and Game Development. I am also the leader of the CS Society and help organize hackathons and other events. I am currently in my fourth year Computer Science major with experience from multiple solo projects, 2 research projects in Machine Learning, and two internships. Outside of work and University, I love to make pixel art and code games as a hobby.",
-      ja: "こんにちは。機械学習とゲーム開発に関心をもつ、コンピューターサイエンスの学生です。CS Society の代表も務めており、ハッカソンなどのイベント運営にも携わっています。現在は4年生で、複数の個人プロジェクト、機械学習の研究プロジェクト2件、インターンシップ2回の経験があります。大学や仕事を離れたときは、ドット絵を描いたり、趣味でゲームを作ったりしています。",
+      en: "Hello, I'm a passionate computer science student who is interested in Machine Learning and Game Development. I formerly led the CS Society and helped organize hackathons and other events. I am currently in my fourth year Computer Science major with experience from multiple solo projects, 2 research projects in Machine Learning, and two internships. Outside of work and University, I love to make pixel art and code games as a hobby.",
+      ja: "こんにちは。機械学習とゲーム開発に関心をもつ、コンピューターサイエンスの学生です。以前は CS Society の代表を務め、ハッカソンなどのイベント運営にも携わりました。現在は4年生で、複数の個人プロジェクト、機械学習の研究プロジェクト2件、インターンシップ2回の経験があります。大学や仕事を離れたときは、ドット絵を描いたり、趣味でゲームを作ったりしています。",
     },
     avatar: bhushithGujjalaHari,
     links: [
